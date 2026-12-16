@@ -101,15 +101,18 @@ label.l i{color:var(--bad);font-style:normal}
 .phrow{flex-wrap:wrap}.phrow .sp{flex:1 1 100%;white-space:nowrap}.phrow .sp b{font-size:16px}.btn.wa{background:#25d366;color:#06240f}
 .inst{border:1px solid var(--ok);background:#1b2117;color:var(--ok)}
 .steps{margin:8px 0 0;padding-left:20px;line-height:1.6;font-size:14px}
+.rf{font-size:18px;padding:5px 11px;line-height:1}.rf.turn{animation:r .8s linear infinite}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+@media (max-width:480px){.who{visibility:hidden}}
 </style>
 </head>
 <body>
-<header><div class="top"><span class="logo">ARC <span>LOG</span></span><span class="tag">ADMIN</span><span class="sp who" id="who"></span><button class="btn sm inst" id="inst" hidden type="button">⬇ Install</button><button class="btn alt sm" id="out" hidden type="button">Logout</button></div>
+<header><div class="top"><span class="logo">ARC <span>LOG</span></span><span class="tag">ADMIN</span><span class="sp who" id="who"></span><button class="btn alt sm rf" id="refresh" hidden type="button" aria-label="Refresh" title="Refresh">↻</button><button class="btn sm inst" id="inst" hidden type="button">⬇ Install</button><button class="btn alt sm" id="out" hidden type="button">Logout</button></div>
   <div class="tabs" id="tabs" hidden><button type="button" data-t="cl" aria-pressed="true">Clients<span class="tb-n" id="pendN" hidden></span></button><button type="button" data-t="ex" aria-pressed="false">Exercises</button><button type="button" data-t="rec" aria-pressed="false">Record</button></div></header>
 <main class="wrap" id="main"><div class="center"><div class="spin" aria-hidden="true"></div><p class="meta">Load ho raha hai…</p></div></main>
 <button class="btn fab" id="fab" hidden type="button">+ Nayi exercise</button>
 <script>window.ADMIN_SW = '/arc-admin/sw.js';</script>
-<script src="imgs.js?v=67"></script>
-<script type="module" src="admin.js?v=67"></script>
+<script src="imgs.js?v=68"></script>
+<script type="module" src="admin.js?v=68"></script>
 </body>
 </html>
