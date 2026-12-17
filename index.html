@@ -81,7 +81,7 @@ label.l i{color:var(--red);font-style:normal}
 .filters button{border:1px solid var(--line);background:var(--s1);border-radius:10px;padding:7px 10px;font-size:13px;font-weight:700;color:var(--mute);display:flex;align-items:center;gap:6px}
 .filters .fc{font-size:12px;background:var(--s3);border-radius:6px;padding:0 6px;line-height:18px;color:var(--ink)}
 .filters button[aria-selected=true]{color:var(--ink);border-color:currentColor}
-.filters .f-pending[aria-selected=true]{color:var(--amber)}.filters .f-active[aria-selected=true]{color:var(--go)}.filters .f-over[aria-selected=true]{color:var(--red)}
+.filters .f-pending[aria-selected=true]{color:var(--amber)}.filters .f-active[aria-selected=true]{color:var(--go)}.filters .f-over[aria-selected=true]{color:var(--red)}.filters .f-pt[aria-selected=true]{color:var(--go)}
 .filters .f-band[aria-selected=true],.filters .f-deleted[aria-selected=true],.filters .f-log[aria-selected=true]{color:var(--ink)}
 .search{display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:10px}
 .search svg{width:18px;height:18px;color:var(--mute);flex:none}.search input{flex:1;border:0;background:none;outline:none;min-height:46px}
@@ -210,6 +210,38 @@ body.on-page .toast{bottom:auto;top:calc(6px + env(safe-area-inset-top))}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--amber);animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* PT */
+.ptb{display:inline-block;vertical-align:2px;margin-left:8px;font-size:11px;font-weight:800;letter-spacing:.2px;padding:2px 7px;border-radius:6px;background:#1d2b14;color:var(--go)}
+.ptb.req{background:#3a2a10;color:var(--amber)}
+.pt-al{background:#17220f;border-color:#3b5a22;color:#d6f5c0}.pt-al .al-dot{background:var(--go)}.pt-al .meta{color:#a9c79a}
+.pt-tog-row{display:flex;gap:14px;align-items:flex-start}.pt-tog h3{margin:0}
+.pt-tog.on{border-color:#3b5a22}
+.sw{flex:none;width:52px;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--s3);position:relative;padding:0;margin-top:2px}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mute);transition:transform .2s,background .2s}
+.sw.on{background:#2c4519;border-color:var(--go)}.sw.on i{transform:translateX(22px);background:var(--go)}
+.pt-req{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#2a1f10;color:#ffe2b3;font-size:13px;line-height:1.45}.pt-req span{color:#d8b984}
+.pt-chk{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px;border:1px solid #3b5a22;border-radius:12px;background:#17220f}
+.pt-chk input{width:22px;height:22px;accent-color:var(--go);flex:none;margin:1px 0 0}.pt-chk b{display:block}
+.pt-ai{display:grid;gap:6px}.pt-ai .btn{width:100%}.pt-ai .meta{margin:0 2px 8px}.amb{color:var(--amber)}
+.pt-url{display:flex;gap:8px}.pt-url .in{flex:1;min-width:0}.pt-url .btn{flex:none}
+.pt-open{margin-top:10px;display:inline-flex;text-decoration:none}
+a.btn.pt-open{display:flex;justify-content:center;align-items:center;margin-top:10px;text-decoration:none}
+textarea.in.pt-prompt{min-height:46vh;font-size:13px;line-height:1.5;margin-top:10px;font-family:inherit;white-space:pre-wrap}
+.alert-s{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#2a1f10;color:#ffe2b3;font-size:13px}
+.ci-list{display:grid;gap:10px;margin-top:6px}
+.ci{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--s2)}
+.ci.pain{border-color:#6b2a30}
+.ci-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.ci-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.ci-g span{background:var(--s1);border-radius:8px;padding:6px 8px;min-width:0}
+.ci-g small{display:block;font-size:11px;color:var(--mute)}.ci-g b{font-size:16px}.ci-g em{font-style:normal;font-size:11px;color:var(--mute);margin-left:2px}
+.ci-g i{display:block;font-style:normal;font-size:11px;font-weight:700}.ci-g i.dn{color:var(--go)}.ci-g i.up{color:var(--amber)}
+.ci-l{margin:4px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.ci-l span{color:var(--mute)}.ci-l.bad{color:#ffb3b8}
+.med{margin:10px 0 4px;padding:10px 12px;border-radius:10px;background:#2b1215;border:1px solid #6b2a30;color:#ffd0d4}
+.med b{display:block;margin-bottom:2px}.med p{margin:4px 0 0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.stats.s4{grid-template-columns:repeat(4,1fr)}.stats.s4 span{font-size:12px}
+.pt-sub{margin:4px 2px 8px;font-size:13px;font-weight:700;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -224,7 +256,7 @@ body.on-page .toast{bottom:auto;top:calc(6px + env(safe-area-inset-top))}
   <button type="button" data-t="ex" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Exercises</button>
   <button type="button" data-t="rec" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>Record</button></div></nav>
 <script>window.ADMIN_SW = '/arc-admin/sw.js';</script>
-<script src="imgs.js?v=69"></script>
-<script type="module" src="admin.js?v=69"></script>
+<script src="imgs.js?v=70"></script>
+<script type="module" src="admin.js?v=70"></script>
 </body>
 </html>
