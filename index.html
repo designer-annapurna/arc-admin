@@ -36,11 +36,12 @@ h1,h2,h3{margin:0}
 /* header */
 header{position:sticky;top:0;z-index:8;background:rgba(15,17,21,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .top{max-width:680px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
-.brand{display:flex;align-items:center;gap:8px;font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.02em}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0;font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.02em}
 .brand i{font-style:normal;font-family:"Fira Sans",sans-serif;font-size:12px;font-weight:800;color:#1c1200;background:var(--amber);border-radius:6px;padding:2px 7px;letter-spacing:0}
 .hb{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--s1);display:grid;place-items:center;color:var(--ink)}
 .hb svg{width:19px;height:19px}.hb:disabled{opacity:.5}.hb.turn svg{animation:spin .8s linear infinite}
 .hb.inst{width:auto;padding:0 12px;gap:6px;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--go);border-color:#3c5d24;background:#161f10}
+@media (max-width:400px){.hb.inst{width:40px;padding:0;justify-content:center}.hb.inst span{display:none}.top{padding:10px 12px}}
 
 /* bottom nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:rgba(15,17,21,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -255,7 +256,7 @@ textarea.in.pt-prompt{min-height:46vh;font-size:13px;line-height:1.5;margin-top:
 <body>
 <header><div class="top"><span class="brand">ARC LOG <i>Admin</i></span><span class="sp"></span>
   <button class="hb" id="refresh" hidden type="button" aria-label="Naya data lao" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-  <button class="hb inst" id="inst" hidden type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Install</button>
+  <button class="hb inst" id="inst" hidden type="button" aria-label="Install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Install</span></button>
   <button class="hb" id="out" hidden type="button" aria-label="Logout" title="Logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4"/><path d="M15 8l4 4-4 4M19 12H9"/></svg></button></div></header>
 <main class="wrap" id="main"><div class="center"><div class="spin" aria-hidden="true"></div><p class="meta">Load ho raha hai…</p></div></main>
 <button class="btn fab" id="fab" hidden type="button">+ Nayi exercise</button>
@@ -264,7 +265,7 @@ textarea.in.pt-prompt{min-height:46vh;font-size:13px;line-height:1.5;margin-top:
   <button type="button" data-t="ex" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Exercises</button>
   <button type="button" data-t="rec" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>Record</button></div></nav>
 <script>window.ADMIN_SW = '/arc-admin/sw.js';</script>
-<script src="imgs.js?v=80"></script>
-<script type="module" src="admin.js?v=80"></script>
+<script src="imgs.js?v=81"></script>
+<script type="module" src="admin.js?v=81"></script>
 </body>
 </html>
