@@ -251,6 +251,76 @@ textarea.in.pt-prompt{min-height:46vh;font-size:13px;line-height:1.5;margin-top:
 .pt-sub{margin:4px 2px 8px;font-size:13px;font-weight:700;color:var(--mute)}
 .wxn{display:block;width:100%;margin-top:4px;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .ver-bar{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:80;max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#18230f;border:1px solid #3b5a22;box-shadow:0 10px 26px rgba(0,0,0,.55)}.ver-bar b{display:block}.ver-bar .sp span{font-size:13px;opacity:.75}
+
+/* ===== v86 redesign: clients first, payments, a small More corner ===== */
+.pg-head{margin:16px 2px 12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpis button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 12px 11px;border-radius:16px;border:1px solid var(--line);background:var(--s1);text-align:left;color:inherit}
+.kpis b{font-size:30px;line-height:1}.kpis span{font-size:12px;font-weight:700;color:var(--mute)}
+.kpis .k-on b{color:var(--go)}.kpis .k-pt b{color:var(--sky)}.kpis .k-pay{background:linear-gradient(150deg,#2a2110,var(--s1) 70%);border-color:#5b4519}.kpis .k-pay b{color:var(--amber);font-size:26px;line-height:34px}
+.kpis button:active{transform:scale(.98)}
+.filters.fscroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}.filters.fscroll::-webkit-scrollbar{display:none}
+.filters.fscroll button{flex:none;border-radius:999px;padding:7px 12px}
+.crow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:12px;row-gap:0;padding:12px 14px;border-radius:16px}
+.crow .av{width:46px;height:46px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--s3)}
+.g-pending .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #8a6420}.g-active .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #3f6a22}.g-over .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #7a2e35}
+.crow .cmain b{font-size:16px}.crow .sub{font-size:13px}.crow .ctags{margin-top:5px}
+.cside{min-width:0;padding:6px 10px;border-radius:12px;background:var(--s2);text-align:center}
+.cside b{font-size:16px}.cside small{font-size:11px;margin-top:2px}
+.t-on.cside{background:#18230f}.t-soon.cside{background:#2a2110}.t-over.cside{background:#2b1215}.t-unl.cside{background:#10232e}.t-pend.cside{background:#2a2110}
+.runway{padding:14px}.rw-top{margin-bottom:6px}.rw-ends{margin-top:4px}
+.seg{overflow-x:auto;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}.seg button{flex:1 0 auto;padding:10px 10px;font-size:13.5px;white-space:nowrap}
+.backl{display:inline-flex;align-items:center;gap:4px;margin:14px 0 -6px;padding:6px 8px 6px 2px;border:0;background:none;color:var(--mute);font-weight:700;font-size:14px}.backl svg{width:18px;height:18px}
+.iconb.flip svg{transform:scaleX(-1)}.iconb:disabled{opacity:.35}
+/* payments page */
+.pay-hero{position:relative;border-radius:20px;padding:12px 14px 16px;margin-bottom:16px;border:1px solid #4a3a17;background:radial-gradient(120% 90% at 100% 0%,rgba(255,182,72,.16),transparent 60%),var(--s1)}
+.pm-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.pm-nav b{font-size:16px}.pm-nav .iconb{width:38px;height:38px}
+.ph-l{margin:0;font-size:13px;font-weight:700;color:var(--mute)}
+.ph-big{display:block;font-size:52px;line-height:1.05;color:var(--amber);margin-top:2px}
+.ph-cmp{margin:4px 0 0;font-size:13px;color:var(--mute);min-height:1em}.ph-cmp .up{color:var(--go);font-weight:800}.ph-cmp .dn{color:#ff9aa1;font-weight:800}
+.ph-split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.ph-split>div{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,.25)}
+.ph-split b{display:block;font-size:15px}.ph-split small{display:block;font-size:11px;color:var(--mute);font-weight:700}
+.mdot{width:10px;height:10px;border-radius:3px;flex:none}
+.m-upi{background:#7c8cff}.m-cash{background:var(--go)}
+.ph-bar{display:flex;height:6px;border-radius:999px;overflow:hidden;margin-top:12px;background:var(--s3)}.ph-bar i{display:block;height:100%}
+.pday-h{display:flex;justify-content:space-between;margin:14px 4px 6px;font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.2px}
+.plist{display:flex;flex-direction:column;gap:6px}
+.prow{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--s1);text-align:left;color:inherit}
+.prow:active{background:var(--s2)}
+.prow .sp b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow .meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av.sm{width:38px;height:38px;font-size:13px}
+.pd{flex:none;width:42px;text-align:center;border-radius:10px;background:var(--s2);padding:4px 0}.pd b{display:block;font-size:17px;line-height:1.1}.pd small{font-size:11px;color:var(--mute)}
+.pamt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.pamt b{font-size:16px}
+.mchip{font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 7px;color:#0f1115}.mchip.m-upi{background:#7c8cff}.mchip.m-cash{background:var(--go)}
+.pay-empty{display:flex;flex-direction:column;gap:6px;text-align:center;padding:26px 16px;border:1px dashed var(--line);border-radius:16px}.pay-empty .meta{max-width:34ch;margin:0 auto}
+.fab-space{height:76px}
+/* payment sheet */
+.amt{display:flex;align-items:center;gap:6px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.amt:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,182,72,.15)}
+.amt span{font-size:26px;font-weight:800;color:var(--amber)}.amt input{flex:1;border:0;background:none;outline:none;font-size:30px;font-weight:800;min-height:60px;letter-spacing:.5px}
+.qamt{display:flex;gap:6px;margin-top:8px}.qamt:empty{display:none}.qamt button{border:1px solid var(--line);background:var(--s2);border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px}.qamt small{font-weight:600;color:var(--mute)}
+.mseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:var(--s2);border:1px solid var(--line)}
+.mseg button{border:0;background:none;border-radius:9px;min-height:44px;font-weight:800;color:var(--mute)}
+.mseg button[aria-checked=true]{background:var(--s3);color:var(--ink)}.mseg button[data-mode=upi][aria-checked=true]{box-shadow:inset 0 -3px 0 #7c8cff}.mseg button[data-mode=cash][aria-checked=true]{box-shadow:inset 0 -3px 0 var(--go)}
+.pay-dn{margin-top:0}.pay-dn label.l{margin-top:14px}
+.pwho{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:var(--s2);border:1px solid var(--line)}.pwho b{display:block}.pwho .btn{flex:none}
+.pick{display:flex;flex-direction:column;gap:4px;max-height:230px;overflow:auto}
+.pick-r{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:12px;border:0;background:none;text-align:left;color:inherit}.pick-r:active,.pick-r:hover{background:var(--s2)}.pick-r b{display:block;font-size:15px}
+.sheet .search{margin-bottom:6px}
+/* client page: money */
+.pay-sum .ps-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pay-sum .ps-g div{padding:10px 12px;border-radius:12px;background:var(--s2)}
+.pay-sum .ps-g b{display:block;font-size:28px;line-height:1.05;color:var(--amber)}.pay-sum .ps-g div+div b{color:var(--ink)}.pay-sum .ps-g span{font-size:12px;color:var(--mute);font-weight:700}
+.ink{color:var(--ink)}
+/* More */
+.mlist{display:flex;flex-direction:column;gap:8px}
+.mrow{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--s1);text-align:left;color:inherit}
+.mrow>svg{width:18px;height:18px;color:var(--mute);flex:none}.mrow b{display:block;font-size:15px}
+.mic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--s2);color:var(--amber)}.mic svg{width:20px;height:20px}.mic.out{color:#ff9aa1}
+@media (max-width:370px){.kpis b{font-size:26px}.kpis .k-pay b{font-size:22px;line-height:30px}.ph-big{font-size:44px}.ph-split>div{padding:8px}}
+.payask{display:flex;align-items:center;gap:10px;border-color:#5b4519;background:linear-gradient(150deg,#2a2110,var(--s1) 75%)}
+.pa-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--amber);color:#1c1200;font-weight:900}
+.payask b{display:block;font-size:15px}.payask .btn{flex:none}.pa-x{flex:none;width:30px;height:30px;border:0;background:none;color:var(--mute);font-size:22px;line-height:1}
 </style>
 </head>
 <body>
@@ -262,10 +332,10 @@ textarea.in.pt-prompt{min-height:46vh;font-size:13px;line-height:1.5;margin-top:
 <button class="btn fab" id="fab" hidden type="button">+ Nayi exercise</button>
 <nav class="tabs" id="tabs" hidden aria-label="Sections"><div class="in-n">
   <button type="button" data-t="cl" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>Clients<span class="tb-n" id="pendN" hidden></span></button>
-  <button type="button" data-t="ex" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Exercises</button>
-  <button type="button" data-t="rec" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>Record</button></div></nav>
+  <button type="button" data-t="pay" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H17v4"/><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M21 12h-4a2 2 0 0 0 0 4h4"/></svg>Payments</button>
+  <button type="button" data-t="more" aria-current="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>More</button></div></nav>
 <script>window.ADMIN_SW = '/arc-admin/sw.js';</script>
-<script src="imgs.js?v=85"></script>
-<script type="module" src="admin.js?v=85"></script>
+<script src="imgs.js?v=86"></script>
+<script type="module" src="admin.js?v=86"></script>
 </body>
 </html>
