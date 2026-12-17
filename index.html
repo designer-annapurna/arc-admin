@@ -59,6 +59,11 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
 .btn{border:0;border-radius:12px;padding:12px 16px;font-weight:800;background:var(--go);color:#10140c;min-height:48px}
 .btn.alt{background:var(--s2);color:var(--ink);border:1px solid var(--line)}
 .btn.red{background:#3a1519;color:#ffd6d9;border:1px solid #8f343c}
+.rp{margin-top:12px;padding:12px;border-radius:14px;border:1px dashed var(--line);background:rgba(255,255,255,.02)}
+.rp.has{border-style:solid;border-color:rgba(142,241,74,.35);background:rgba(142,241,74,.05)}
+.rp-h{display:flex;align-items:center;gap:10px}.rp-h b{flex:1;font-size:14px}
+.rp-btn{flex:none!important;min-height:38px;padding:0 14px;font-size:14px;width:auto}.rp-t{margin:8px 0 4px;white-space:pre-wrap;line-height:1.5}.rp .meta{margin:4px 0 0}
+.rp-in{min-height:200px;resize:vertical;line-height:1.5}
 .btn.sm{padding:7px 12px;min-height:36px;font-size:14px}
 .btn.wide{width:100%;display:block}.btn.wide+.btn.wide{margin-top:8px}
 .btn:disabled{opacity:.5}
@@ -87,7 +92,7 @@ label.l i{color:var(--red);font-style:normal}
 .search svg{width:18px;height:18px;color:var(--mute);flex:none}.search input{flex:1;border:0;background:none;outline:none;min-height:46px}
 .search:focus-within{border-color:var(--amber)}
 .clist{display:flex;flex-direction:column;gap:8px}
-.crow{position:relative;width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 15px;overflow:hidden;color:inherit}
+.crow{position:relative;width:100%;display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:12px;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px;overflow:hidden;color:inherit}
 .crow:active{background:var(--s2)}
 .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--s3);color:var(--ink)}
 .g-pending .av{background:#3a2a10;color:var(--amber)}.g-active .av{background:#1d2b14;color:var(--go)}.g-over .av{background:#3a1519;color:#ffb3b8}.g-band .av,.g-deleted .av{color:var(--mute)}
@@ -95,10 +100,11 @@ label.l i{color:var(--red);font-style:normal}
 .own{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .noph{color:var(--amber)}
-.cside{flex:none;text-align:right}.cside b{display:block;font-size:15px}.cside small{display:block;font-size:11px;color:var(--mute);margin-top:2px}
+.cside{flex:none;text-align:right;min-width:64px}.cside b{display:block;font-size:18px;font-weight:800;line-height:1.1}.cside small{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+.cmain{flex:1;min-width:0}.cmain .sub{display:block;font-size:13px;color:var(--mute);margin-top:2px}.ctags{display:block;margin-top:6px}.ctags .ptb{margin-left:0}
 .t-on b{color:var(--go)}.t-soon b{color:var(--amber)}.t-over b{color:var(--red)}.t-unl b{color:var(--sky)}.t-pend b{color:var(--amber)}.t-off b,.t-del b{color:var(--mute)}
-.rail{position:absolute;left:12px;right:12px;bottom:7px;height:3px;border-radius:2px;background:var(--s3);overflow:hidden}
-.rail i{display:block;height:100%;border-radius:2px;background:var(--go)}
+.rail{display:block;flex:1 1 100%;width:100%;height:6px;border-radius:999px;background:var(--s3);overflow:hidden}
+.rail i{display:block;height:100%;border-radius:999px;background:var(--go)}.r-soon i{background:var(--amber)}.r-unl i{background:linear-gradient(90deg,#3aa0ff,#7fd3ff)}.r-over{background:#3a1519}
 .r-soon i{background:var(--amber)}.r-over i{background:var(--red)}.r-unl i{background:linear-gradient(90deg,var(--sky),#9be7ff)}
 .empty{text-align:center;color:var(--mute);margin:28px 8px;font-size:14px}
 .setrow{width:100%;display:flex;align-items:center;gap:10px;text-align:left;margin-top:22px;background:none;border:1px dashed var(--line);border-radius:var(--r);padding:12px;color:inherit}
@@ -128,8 +134,8 @@ label.l i{color:var(--red);font-style:normal}
 .pill svg{width:18px;height:18px}.pill.wa{background:#1f3b26;border-color:#2f6a40;color:#bff5cf}
 .runway{grid-column:1/-1;background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;position:relative}
 .rw-top{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}.rw-top b{font-size:32px;line-height:1}.rw-top span{color:var(--mute);font-size:14px}
-.runway .rail{position:static;height:8px;border-radius:4px}.runway .rail i{border-radius:4px}
-.rw-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
+.runway .rail{height:10px}
+.rw-ends{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin-top:8px}.rw-ends span:nth-child(2):not(:last-child){color:var(--ink);font-weight:700}
 .seg{position:sticky;top:calc(61px + env(safe-area-inset-top));z-index:5;display:flex;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;border:0;background:none;border-radius:9px;padding:10px 6px;font-weight:800;font-size:14px;color:var(--mute)}
 .seg button[aria-selected=true]{background:var(--s3);color:var(--ink)}
@@ -258,7 +264,7 @@ textarea.in.pt-prompt{min-height:46vh;font-size:13px;line-height:1.5;margin-top:
   <button type="button" data-t="ex" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Exercises</button>
   <button type="button" data-t="rec" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>Record</button></div></nav>
 <script>window.ADMIN_SW = '/arc-admin/sw.js';</script>
-<script src="imgs.js?v=79"></script>
-<script type="module" src="admin.js?v=79"></script>
+<script src="imgs.js?v=80"></script>
+<script type="module" src="admin.js?v=80"></script>
 </body>
 </html>
