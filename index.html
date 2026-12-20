@@ -348,6 +348,16 @@ textarea.in.pt-prompt{min-height:46vh;font-size:13px;line-height:1.5;margin-top:
 .dp-form summary{list-style:none;cursor:pointer}.dp-form summary::-webkit-details-marker{display:none}.dp-form summary h3{margin:0 0 2px}.dp-form summary .meta::after{content:' · dekho ▾'}.dp-form[open] summary .meta::after{content:''}
 dd.pre{white-space:pre-wrap}.dp-tr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.dp-tr .sp{display:flex;flex-direction:column;min-width:0}
 .dp-h{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;background:var(--s2)}.dp-h summary{display:flex;flex-direction:column;cursor:pointer}.dp-hm{margin:8px 0;font-size:13.5px;line-height:1.45}.dp-mlist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+
+/* v98: welcome message, coach notes on workouts, measurements table */
+.wl-card.todo{border-color:rgba(255,182,72,.45)}.wl-card .rp-h{margin-bottom:6px}
+.cn-a{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.cn-a.has{border-style:solid;border-color:rgba(255,182,72,.4);background:rgba(255,182,72,.05)}.cn-at{margin:0;white-space:pre-wrap;line-height:1.45}.cn-a .meta{margin:0}
+.cn-dot{font-size:13px}
+.ms-tb{display:grid;gap:2px;overflow-x:auto}.ms-tr{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(64px,1fr);gap:6px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;min-width:max-content}
+.ms-tr.hd{border-top:0;color:var(--mute);font-size:12px;font-weight:700}.ms-tr.hd small{display:block;font-weight:600;opacity:.8}
+.ms-tr span{display:flex;flex-direction:column}.ms-tr i{font-style:normal;font-size:11.5px;font-weight:700}.ms-tr i.dn{color:var(--go)}.ms-tr i.up{color:var(--amber)}
+.ms-nt{margin:0 0 6px;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -362,7 +372,7 @@ dd.pre{white-space:pre-wrap}.dp-tr{display:flex;align-items:center;gap:8px;paddi
   <button type="button" data-t="pay" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H17v4"/><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M21 12h-4a2 2 0 0 0 0 4h4"/></svg>Payments</button>
   <button type="button" data-t="more" aria-current="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>More</button></div></nav>
 <script>window.ADMIN_SW = '/arc-admin/sw.js';</script>
-<script src="imgs.js?v=97"></script>
-<script type="module" src="admin.js?v=97"></script>
+<script src="imgs.js?v=98"></script>
+<script type="module" src="admin.js?v=98"></script>
 </body>
 </html>
