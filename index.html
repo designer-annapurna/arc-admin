@@ -388,6 +388,37 @@ dd.pre{white-space:pre-wrap}.dp-tr{display:flex;align-items:center;gap:8px;paddi
 .mic.cp-mic{overflow:hidden;padding:0}.mic.cp-mic img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .cp-prev{display:flex;justify-content:center;margin:14px 0}.cp-av{width:132px;height:132px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font:900 40px/1 system-ui,sans-serif;color:#2a1d00;background:linear-gradient(135deg,#ffe08a,#f5c451 50%,#c9932b);box-shadow:0 0 0 3px #15171c,0 0 0 5px #f5c451}
 .cp-av img{width:100%;height:100%;object-fit:cover;display:block}.cp-pick{display:block;text-align:center;cursor:pointer;margin-bottom:6px}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important;color:#111!important;padding:0!important;margin:0!important}
+  body > *:not(#print-root){display:none!important}
+  #print-root{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pr-page{font-family:"Fira Sans",system-ui,sans-serif;color:#111827;font-size:12px;line-height:1.45}
+  .pr-head{display:flex;justify-content:space-between;align-items:center;border-bottom:2.5px solid #111827;padding-bottom:10px;margin-bottom:14px}
+  .pr-brand{font-family:Anton,Impact,sans-serif;font-size:20px;letter-spacing:.6px;color:#111827}
+  .pr-brand span{color:#2e9e1e}
+  .pr-head h1{font-family:Anton,Impact,sans-serif;font-size:24px;margin:2px 0;color:#111827}
+  .pr-sub{margin:0;color:#4b5563;font-size:12px;font-weight:600}
+  .pr-coach{display:flex;align-items:center;gap:8px;text-align:right}
+  .pr-av{width:42px;height:42px;border-radius:50%;object-fit:cover;border:1.5px solid #d1d5db}
+  .pr-avt{display:grid;place-items:center;background:#111827;color:#fff;font-weight:800;font-size:14px}
+  .pr-coach b{display:block;font-size:13px}.pr-coach span{display:block;font-size:11px;color:#6b7280}
+  .pr-note{background:#f3f4f6;border-left:3px solid #2e9e1e;padding:7px 10px;margin:0 0 12px;border-radius:4px}
+  .pr-card{border:1px solid #d1d5db;border-radius:8px;padding:8px 10px;margin-bottom:10px;break-inside:avoid}
+  .pr-rest{background:#f9fafb}
+  .pr-ch{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e5e7eb;padding-bottom:4px;margin-bottom:6px;font-size:13px}
+  .pr-ch span{font-size:11px;color:#6b7280;font-weight:600}
+  .pr-mn{margin:0 0 6px;color:#4b5563;font-size:11px}
+  .pr-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+  .pr-tbl th,.pr-tbl td{border-bottom:1px solid #e5e7eb;padding:4px 6px;text-align:left;vertical-align:top}
+  .pr-tbl th{background:#f3f4f6;font-weight:700;font-size:11px;color:#374151}
+  .pr-opts{display:flex;flex-direction:column;gap:5px}
+  .pr-opt{background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;padding:5px 8px}
+  .pr-opt p{margin:2px 0 0;font-size:11.5px}
+  .pr-opt small{display:block;color:#6b7280;font-size:10.5px;margin-top:2px}
+  .pr-mac{color:#4b5563;font-size:11px}
+  .pr-foot{margin-top:16px;padding-top:8px;border-top:1px solid #d1d5db;text-align:center;color:#6b7280;font-size:10.5px}
+}
 </style>
 </head>
 <body>
@@ -402,7 +433,8 @@ dd.pre{white-space:pre-wrap}.dp-tr{display:flex;align-items:center;gap:8px;paddi
   <button type="button" data-t="pay" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6.5A2.5 2.5 0 0 1 6.5 4H17v4"/><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M21 12h-4a2 2 0 0 0 0 4h4"/></svg>Payments</button>
   <button type="button" data-t="more" aria-current="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>More</button></div></nav>
 <script>window.ADMIN_SW = location.origin + '/sw.js';</script>
-<script src="imgs.js?v=107"></script>
-<script type="module" src="admin.js?v=107"></script>
+<script src="imgs.js?v=108"></script>
+<script type="module" src="admin.js?v=108"></script>
+<div id="print-root" hidden></div>
 </body>
 </html>
