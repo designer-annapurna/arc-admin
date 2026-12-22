@@ -19,4 +19,4 @@ Written from scratch on 22 Dec 2026 (v200). Vanilla JS modules, no build step.
 | `img/` | the coach photo, night and day |
 
 The exercise list, exercise pictures and the PDF code come from the client app's site.
-New version: change `v=202` in `index.html`, in the imports of all `.js` files, and `V` in `sw.js`.
+New version: change `v=203` in `index.html`, in the imports of all `.js` files, and `V` in `sw.js`.

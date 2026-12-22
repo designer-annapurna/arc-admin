@@ -1,11 +1,11 @@
 /* Arc Admin (v200, written from scratch 22 Dec 2026). Three tabs: Aaj (what has to be done), Clients, Paise. Everything else is in Settings.
    A client has one page: on top what to do now, below it one row per job, and each job is its own page.
    data.js = Firebase, coach.js = coaching logic, ui.js = routes, sheets, motion. The pages are here and in coachpages.js. */
-import * as K from './coach.js?v=202';
-import * as S from './data.js?v=202';
-import { $, ic, R, start, go, tab, back, leave, sheet, sure, menu, toast, busy, enter, arc, party, sheetOpen, swap, moved } from './ui.js?v=202';
-import { coachPages, welSheet, forget } from './coachpages.js?v=202';
-import { tr, lazy, LANG, setLang } from './lang.js?v=202';
+import * as K from './coach.js?v=203';
+import * as S from './data.js?v=203';
+import { $, ic, R, start, go, tab, back, leave, sheet, sure, menu, toast, busy, enter, arc, party, sheetOpen, swap, moved } from './ui.js?v=203';
+import { coachPages, welSheet, forget } from './coachpages.js?v=203';
+import { tr, lazy, LANG, setLang } from './lang.js?v=203';
 const { D, nameOf, group, left, isPT, hasReq, fmtPh, why, ls } = S, { esc, dt, dts, dtt, DAY, now, ymdA } = K;
 const view = $('view');
 export const APP = S.APP;
@@ -345,6 +345,7 @@ COMMON.lg = k => { if (k === LANG) return; const f = () => { setLang(k); shell()
 /* the words that stand in index.html */
 function shell() {
   const put = (s, v) => { const e = document.querySelector(s); if (e) e.textContent = v; }, name = (s, v) => { const e = document.querySelector(s); if (e) e.setAttribute('aria-label', v); };
+  put('#ver b', tr('Naya version aaya hai')); put('#ver button', tr('Update karo'));
   put('#tabs [data-t=today] span', tr('Aaj')); put('#tabs [data-t=clients] span', tr('Clients')); put('#tabs [data-t=money] span', tr('Paise')); put('#off', tr('Internet nahi hai. Purana data dikh raha hai.')); name('#rf', tr('Naya data lao')); name('#gr', tr('Settings'));
 }
 shell();
@@ -369,6 +370,9 @@ S.onUser(async u => {
 /* a newer version online: offer it when the app comes back to the screen */
 const V = +(new URL(import.meta.url).searchParams.get('v') || 0); let vT = 0;
 async function verCheck() { if (now() - vT < 60000 || $('ver')) return; vT = now(); try { const t = await (await fetch(location.origin + location.pathname + '?x=' + now(), { cache: 'no-store' })).text(), v = +((/admin\.js\?v=(\d+)/.exec(t) || [])[1] || 0);
-  if (v > V) { const b = document.createElement('div'); b.id = 'ver'; b.className = 'ver'; b.setAttribute('role', 'status'); b.innerHTML = '<span><b>' + tr('Naya version aaya hai') + '</b></span><button class="btn" type="button">' + tr('Update karo') + '</button>'; b.querySelector('button').onclick = () => location.reload(); document.body.append(b); } } catch (e) { } }
+  if (v > V) {
+    /* login page: nothing to lose, so take the new version at once (one time only; not while the Google window is open) */
+    if (gateNow && !ready) { if (document.querySelector('.gbtn.busy')) { vT = 0; return; } let was = null; try { was = sessionStorage.getItem('arcadm_up'); sessionStorage.setItem('arcadm_up', v); } catch (e) { was = String(v); } if (was !== String(v)) return location.reload(); }
+    const b = document.createElement('div'); b.id = 'ver'; b.className = 'ver'; b.setAttribute('role', 'status'); b.innerHTML = '<span><b>' + tr('Naya version aaya hai') + '</b></span><button class="btn" type="button">' + tr('Update karo') + '</button>'; b.querySelector('button').onclick = () => location.reload(); document.body.append(b); } } catch (e) { } }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); }); setTimeout(verCheck, 15000);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => { });
