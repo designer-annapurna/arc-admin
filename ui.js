@@ -2,6 +2,7 @@
 
    Routes: one object per page, e.g. { p: 'client', id, s: 'week', w }. It lives in history.state as { r: route, n: depth, m: open sheets },
    so the phone's back button always goes exactly one step back: sheet → page → tab → "Aaj" → out. Nothing else touches the history. */
+import { tr } from './lang.js?v=201';
 export const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -58,7 +59,7 @@ addEventListener('popstate', e => {
 /* sheet(html, { dirty }) → { m, close }. close() is a promise: the history step is gone when it resolves. dirty() = "has unsaved input" */
 export function sheet(html, o = {}) {
   const m = document.createElement('div'), before = document.activeElement; m.className = 'modal' + (o.cls ? ' ' + o.cls : '');
-  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="sh-x" type="button" data-x aria-label="Band karo">${ic('x')}</button>${html}<div class="sh-ask" hidden role="alertdialog" aria-label="Save nahi hua"><b>Save nahi hua</b><span>Jo likha hai wo chala jayega.</span><div class="two"><button class="btn alt" type="button" data-stay>Wapas jao</button><button class="btn red" type="button" data-leave>Chhod do</button></div></div></div>`;
+  m.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="sh-x" type="button" data-x aria-label="${tr('Band karo')}">${ic('x')}</button>${html}<div class="sh-ask" hidden role="alertdialog" aria-label="${tr('Save nahi hua')}"><b>${tr('Save nahi hua')}</b><span>${tr('Jo likha hai wo chala jayega.')}</span><div class="two"><button class="btn alt" type="button" data-stay>${tr('Wapas jao')}</button><button class="btn red" type="button" data-leave>${tr('Chhod do')}</button></div></div></div>`;
   const h = m.querySelector('h2'); if (h) { h.id = 'shT' + Date.now(); m.firstChild.setAttribute('aria-labelledby', h.id); }
   const s = { m, dirty: o.dirty, sure: false, ask() { const a = m.querySelector('.sh-ask'); a.hidden = false; a.querySelector('[data-stay]').focus(); },
     gone() { const i = sheets.indexOf(s); if (i >= 0) sheets.splice(i, 1); m.classList.add('out'); m.inert = true; setTimeout(() => m.remove(), still() ? 0 : 240); lock(); if (o.onClose) o.onClose(); if (before && before.isConnected) before.focus({ preventScroll: true }); },
@@ -78,7 +79,7 @@ async function closeAll() { while (sheets.length) await sheets[sheets.length - 1
 export const sheetOpen = () => sheets.length > 0;
 /* yes / no question → true or false */
 export function sure(title, text, yes, danger = true) {
-  return new Promise(res => { let ans = false; const s = sheet(`<h2>${esc(title)}</h2><p class="mute">${esc(text)}</p><div class="two" style="margin-top:18px"><button class="btn alt" type="button" data-x>Nahi</button><button class="btn ${danger ? 'red' : ''}" type="button" data-yes>${esc(yes)}</button></div>`, { onClose: () => setTimeout(() => res(ans), 0) });
+  return new Promise(res => { let ans = false; const s = sheet(`<h2>${esc(title)}</h2><p class="mute">${esc(text)}</p><div class="two" style="margin-top:18px"><button class="btn alt" type="button" data-x>${tr('Nahi')}</button><button class="btn ${danger ? 'red' : ''}" type="button" data-yes>${esc(yes)}</button></div>`, { onClose: () => setTimeout(() => res(ans), 0) });
     s.m.querySelector('[data-yes]').onclick = () => { ans = true; s.close(); }; });
 }
 /* a short list of actions (the ⋮ button): [[icon, text, fn, danger]] */

@@ -1,11 +1,12 @@
 /* Arc Admin: coaching logic without any page code. Labels of the client forms, training numbers, plan and diet checks,
    the AI prompts and reading the AI's answer, the food list, PDF export. Everything here was proven in the old admin app (v62–v150);
    data shapes are the ones the client app reads, so do not change them on one side only. */
+import { tr } from './lang.js?v=201';
 export const DAY = 864e5, now = () => Date.now();
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const dt = ms => ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 export const dts = ms => ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '';
-export const dtt = ms => ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'abhi';
+export const dtt = ms => ms ? new Date(ms).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : tr('abhi');
 export const t12 = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim()); if (!m) return String(s || ''); const h = +m[1] % 24; return `${h % 12 || 12}:${m[2]} ${h < 12 ? 'am' : 'pm'}`; };
 
 /* ---------- exercise library: read out of the client app's own code, so both always match ---------- */
@@ -103,6 +104,7 @@ export function profileText(c, a, P) {
 - Assessment filled on: ${dt(P.submittedAt)}${P.updatedAt > P.submittedAt + 6e4 ? ` (last updated ${dt(P.updatedAt)})` : ''}`;
 }
 export const TDOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], TDOWH = ['Somvar', 'Mangalvar', 'Budhvar', 'Guruvar', 'Shukravar', 'Shanivar', 'Ravivar'];
+export const dayH = k => tr(TDOWH[k]);
 export const ymdT = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const nextMon = () => { const d = new Date(); d.setHours(0, 0, 0, 0); const k = (d.getDay() + 6) % 7; if (k) d.setDate(d.getDate() + 7 - k); return ymdT(d); };
 export const tpBlank = () => ({ name: '', start: nextMon(), weeks: 1, note: '', days: TDOW.map(() => ({ rest: true, name: '', note: '', items: [] })) });
@@ -119,13 +121,13 @@ export function tpMatch(n) {
 }
 export function tpCheck(v) {
   const e = [];
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.start)) e.push('Start date chuno.');
-  if (!(v.weeks >= 1 && v.weeks <= 52)) e.push('Hafte 1 se 52 ke beech rakho.');
-  if (!v.days.some(d => !d.rest && d.items.length)) e.push('Kam se kam ek din me exercise jodo.');
-  v.days.forEach((d, k) => { if (d.rest) return; if (!d.items.length) e.push(`${TDOWH[k]}: exercise jodo ya rest day banao.`);
-    d.items.forEach(x => { const s = +x.sets; if (!(s >= 1 && s <= 20)) e.push(`${TDOWH[k]} · ${x.name}: sets 1 se 20 ke beech.`);
-      if (x.km != null && x.km !== '' && !(+x.km >= 0.05 && +x.km <= 100)) e.push(`${TDOWH[k]} · ${x.name}: km 0.05 se 100 ke beech.`);
-      if (x.pace && !/^\d{1,2}:[0-5]\d$/.test(x.pace)) e.push(`${TDOWH[k]} · ${x.name}: pace aise likho 6:30.`); }); });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v.start)) e.push(tr('Start date chuno.'));
+  if (!(v.weeks >= 1 && v.weeks <= 52)) e.push(tr('Hafte 1 se 52 ke beech rakho.'));
+  if (!v.days.some(d => !d.rest && d.items.length)) e.push(tr('Kam se kam ek din me exercise jodo.'));
+  v.days.forEach((d, k) => { if (d.rest) return; if (!d.items.length) e.push(`${tr('{0}: exercise jodo ya rest day banao.', dayH(k))}`);
+    d.items.forEach(x => { const s = +x.sets; if (!(s >= 1 && s <= 20)) e.push(`${tr('{0} · {1}: sets 1 se 20 ke beech.', dayH(k), x.name)}`);
+      if (x.km != null && x.km !== '' && !(+x.km >= 0.05 && +x.km <= 100)) e.push(`${tr('{0} · {1}: km 0.05 se 100 ke beech.', dayH(k), x.name)}`);
+      if (x.pace && !/^\d{1,2}:[0-5]\d$/.test(x.pace)) e.push(`${tr('{0} · {1}: pace aise likho 6:30.', dayH(k), x.name)}`); }); });
   return [...new Set(e)];
 }
 /* the JSON inside an AI answer: the code block, or everything from the first { to the last }. Curly quotes and a comma too many (common after copying on a phone) are repaired */
@@ -253,23 +255,23 @@ export const dpSide = x => { const fd = foodBy(x.n); if (fd) return (fd.g === 'S
 export const dpBase = x => DP_BASE.test(x.n) || /pav bhaji|sandwich|pizza|maggi/i.test(x.n);
 export function dpCheck(v) {
   const e = [], tg = v.tg, n = x => x === '' || x == null ? NaN : +x;
-  if (!(n(tg.kcal) >= 800 && n(tg.kcal) <= 6000)) e.push('Calories 800 se 6000 ke beech rakho.');
-  if (!(n(tg.p) >= 20 && n(tg.p) <= 400)) e.push('Protein 20 se 400 g ke beech rakho.');
-  if (!(n(tg.c) >= 0 && n(tg.c) <= 900)) e.push('Carbs 0 se 900 g ke beech rakho.');
-  if (!(n(tg.f) >= 10 && n(tg.f) <= 300)) e.push('Fat 10 se 300 g ke beech rakho.');
-  if (!v.meals.length) e.push('Kam se kam ek meal jodo.');
-  v.meals.forEach((m, i) => { const nm = m.name.trim() || `Meal ${i + 1}`; if (!m.name.trim()) e.push(`Meal ${i + 1}: naam likho.`);
-    if (m.time && !/^\d{2}:\d{2}$/.test(m.time)) e.push(`${nm}: time theek se chuno.`);
-    m.opts.forEach((o, k) => { if (!o.items.length) e.push(`${nm} · option ${k + 1}: khana jodo ya option hatao.`);
-      o.items.forEach(x => { if (!(+x.q > 0 && +x.q <= 5000)) e.push(`${nm} · ${x.n}: quantity 0 se zyada likho.`); });
-      const side = o.items.filter(dpSide); if (side.length && !o.items.some(dpBase)) e.push(`${nm} · option ${k + 1}: ${side.map(x => x.n).join(', ')} ke saath roti, chawal ya aisa kuch jodo (sabzi akeli nahi khaate).`); }); });
+  if (!(n(tg.kcal) >= 800 && n(tg.kcal) <= 6000)) e.push(tr('Calories 800 se 6000 ke beech rakho.'));
+  if (!(n(tg.p) >= 20 && n(tg.p) <= 400)) e.push(tr('Protein 20 se 400 g ke beech rakho.'));
+  if (!(n(tg.c) >= 0 && n(tg.c) <= 900)) e.push(tr('Carbs 0 se 900 g ke beech rakho.'));
+  if (!(n(tg.f) >= 10 && n(tg.f) <= 300)) e.push(tr('Fat 10 se 300 g ke beech rakho.'));
+  if (!v.meals.length) e.push(tr('Kam se kam ek meal jodo.'));
+  v.meals.forEach((m, i) => { const nm = m.name.trim() || `Meal ${i + 1}`; if (!m.name.trim()) e.push(`${tr('Meal {0}: naam likho.', i + 1)}`);
+    if (m.time && !/^\d{2}:\d{2}$/.test(m.time)) e.push(`${tr('{0}: time theek se chuno.', nm)}`);
+    m.opts.forEach((o, k) => { if (!o.items.length) e.push(`${tr('{0} · option {1}: khana jodo ya option hatao.', nm, k + 1)}`);
+      o.items.forEach(x => { if (!(+x.q > 0 && +x.q <= 5000)) e.push(`${tr('{0} · {1}: quantity 0 se zyada likho.', nm, x.n)}`); });
+      const side = o.items.filter(dpSide); if (side.length && !o.items.some(dpBase)) e.push(`${tr('{0} · option {1}: {2} ke saath roti, chawal ya aisa kuch jodo (sabzi akeli nahi khaate).', nm, k + 1, side.map(x => x.n).join(', '))}`); }); });
   return [...new Set(e)];
 }
 export const DFL = { diet: { veg: 'Veg', egg: 'Eggetarian', nonveg: 'Non-veg', vegan: 'Vegan' }, trainTime: { morning: 'Subah', afternoon: 'Dopahar', evening: 'Shaam', night: 'Raat', varies: 'Fix nahi' },
   avoid: { none: 'Kuch nahi', lactose: 'Doodh / lactose', gluten: 'Gluten (gehun)', nuts: 'Nuts / peanut', egg: 'Anda', onion_garlic: 'Pyaz-lehsun (Jain)', other: 'Kuch aur' },
   cook: { home: 'Ghar ka khana (family)', self: 'Khud banata hai', pg: 'PG / hostel / tiffin', out: 'Zyada bahar ka' }, outside: { never: 'Kabhi nahi', w12: '1-2 baar / hafta', w35: '3-5 baar / hafta', daily: 'Roz' },
   budget: { low: 'Kam', mid: 'Normal', high: 'Koi limit nahi' }, supps: { none: 'Kuch nahi', whey: 'Whey protein', creatine: 'Creatine', multi: 'Multivitamin', omega: 'Fish oil / omega-3', other: 'Kuch aur' } };
-export const dfl = (k, v) => Array.isArray(v) ? v.map(x => DFL[k][x] || x).join(', ') : DFL[k][v] || v || '—';
+export const dfl = (k, v) => Array.isArray(v) ? v.map(x => tr(DFL[k][x] || x)).join(', ') : tr(DFL[k][v] || v || '—');
 export const dpMac = s => `${Math.round(s.kcal)} kcal · P ${r1(s.p)} · C ${r1(s.c)} · F ${r1(s.f)}`;
 /* AI: prompt with the profile + diet form, and the AI's JSON back into the editor */
 export function dpPrompt(c, P, X, tgNow) {
@@ -338,10 +340,10 @@ export function exportAdminPdf(kind, c, v) {
   if (kind === 'train') {
     const rows = [];
     (v.days || []).forEach((d, k) => {
-      if (d.rest) { rows.push({ _rest: true, cells: [TDOWH[k], 'Rest Day', '-', d.note || 'Light walk & recovery'] }); return; }
+      if (d.rest) { rows.push({ _rest: true, cells: [dayH(k), 'Rest Day', '-', d.note || 'Light walk & recovery'] }); return; }
       (d.items || []).forEach((x, idx) => {
         const run = tpRun(x), tgt = run ? `${x.sets || 1}x${x.km || 0} km${x.pace ? ' @ ' + x.pace + '/km' : ''}` : `${x.sets || 3} sets${x.tgt ? ' | ' + x.tgt : ''}`;
-        rows.push([idx === 0 ? `${TDOWH[k]}${d.name ? ' | ' + d.name : ''}` : '', x.name || '', tgt, x.note || '-']);
+        rows.push([idx === 0 ? `${dayH(k)}${d.name ? ' | ' + d.name : ''}` : '', x.name || '', tgt, x.note || '-']);
       });
     });
     window.ArcPdf.downloadTrain({ clientName: cname, planName: v.name || 'Training Plan', subtitle: `Start: ${v.start || '-'} | ${v.weeks || 1} week(s)`, note: v.note || '', date: dateStr, rows });

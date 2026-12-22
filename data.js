@@ -2,7 +2,8 @@
    Reads: access, admin_notes, pt, payments, config on every start (kept on the phone for a fast start), the rest when a page needs it.
    Writes: same documents and fields as before, the client app reads them. Only the admin account may write: the Firestore rules decide that,
    not this file (so no email address stands in this public code). Every write is one batch (all of it or nothing) and gives up after 15 s with a clear message. */
-import * as K from './coach.js?v=200';
+import * as K from './coach.js?v=201';
+import { tr } from './lang.js?v=201';
 const { DAY, now, ymdA, ymdT, itCalc, tpEx, tpRun, tpClone, dpClone, fixA } = K;
 const V = '13.5.1', FB = `https://www.gstatic.com/firebasejs/${V}/`;
 const { initializeApp } = await import(FB + 'firebase-app.js');
@@ -22,7 +23,7 @@ export { ls };
 const d = (...p) => doc(db, ...p), col = (...p) => collection(db, ...p), me = () => (D.user && D.user.email) || '', stamp = () => ({ by: me(), at: serverTimestamp() });
 const list = s => s ? s.docs.map(x => ({ ...x.data(), id: x.id })) : [];
 /* what to tell the owner when something did not work */
-export const why = x => { const c = (x && x.code) || ''; return c === 'permission-denied' ? 'Permission nahi mili. Admin account se login ho?' : c === 'offline' || c === 'unavailable' ? 'Internet nahi hai. Net on karke dobara try karo.' : c === 'slow' ? 'Net bahut dheema hai, save pakka nahi hua. Thodi der me dobara dabao.' : 'Kaam nahi hua. Dobara try karo.'; };
+export const why = x => { const c = (x && x.code) || ''; return c === 'permission-denied' ? tr('Permission nahi mili. Admin account se login ho?') : c === 'offline' || c === 'unavailable' ? tr('Internet nahi hai. Net on karke dobara try karo.') : c === 'slow' ? tr('Net bahut dheema hai, save pakka nahi hua. Thodi der me dobara dabao.') : tr('Kaam nahi hua. Dobara try karo.'); };
 const err = code => Object.assign(new Error(code), { code });
 async function commit(fill) {
   if (navigator.onLine === false) throw err('offline');
@@ -44,10 +45,9 @@ export async function isAdmin() { try { await docsOf(query(col('access_log'), li
 /* ---------- clients, payments, settings ---------- */
 export const left = c => c.unlimited ? Infinity : c.exp ? (c.exp - now()) / DAY : -Infinity;
 export const group = c => c.status === 'deleted' ? 'deleted' : c.status === 'pending' ? 'pending' : c.status === 'active' ? (left(c) > 0 ? 'active' : 'over') : 'band';
-export const nameOf = c => c.an || c.name || (c.email || '').split('@')[0] || 'Naam nahi';
+export const nameOf = c => c.an || c.name || (c.email || '').split('@')[0] || tr('Naam nahi');
 export const hasReq = c => !c.isPTClient && !!(c.pt && c.pt.requestAt) && c.pt.requestAt > (tsMs(c.ptAt) || 0);   /* a request older than the last PT on / off is done */
 export const isPT = c => !!c.isPTClient && c.status !== 'deleted';
-export const daysTxt = c => { const l = left(c); return c.unlimited ? 'Unlimited' : l > 0 ? (l < 1 ? 'Aaj khatam' : Math.ceil(l) + ' din baaki') : 'Khatam'; };
 const client = (x, note, pt) => ({ ...x, exp: tsMs(x.expiresAt), req: tsMs(x.requestedAt), upd: tsMs(x.updatedAt), del: tsMs(x.deletedAt), ok: tsMs(x.approvedAt), from: tsMs(x.planFrom) || tsMs(x.approvedAt),
   an: (note && note.name) || '', note: note || {}, pt: pt ? { ...pt, a: fixA(pt.a), submittedAt: tsMs(pt.submittedAt), updatedAt: tsMs(pt.updatedAt), requestAt: tsMs(pt.requestAt) } : null });
 const okPay = p => p.uid && /^\d{4}-\d\d-\d\d$/.test(p.date || '');
@@ -227,21 +227,21 @@ export async function loadCatLog() { if (!D.catLog) D.catLog = list(await docsOf
 export const planLast = tp => tp && /^\d{4}-\d\d-\d\d$/.test(tp.start) ? new Date(tp.start + 'T00:00:00').getTime() + (tp.weeks * 7 - 1) * DAY : 0;
 export function jobs(c, q = quickNow(c)) {
   const out = [], g = group(c), add = (k, sec, rank, t, s, o = {}) => out.push({ k, sec, rank, t, s, c, id: k + ':' + c.id, ...o });
-  if (g === 'pending') { add('approve', 'me', 0, 'Approve karna hai', hasReq(c) ? 'Naya account · PT chahiye' : 'Naya account'); return out; }
-  if (hasReq(c) && (g === 'active' || g === 'over')) add('ptreq', 'me', 1, 'PT chahta hai', c.pt.requestNote ? `"${c.pt.requestNote}"` : 'Personal Training ki request');
-  if (g === 'over' && now() - c.exp < 14 * DAY) add('renew', 'end', 0, 'Plan khatam', K.dts(c.exp) + ' ko');
+  if (g === 'pending') { add('approve', 'me', 0, tr('Approve karna hai'), hasReq(c) ? tr('Naya account · PT chahiye') : tr('Naya account')); return out; }
+  if (hasReq(c) && (g === 'active' || g === 'over')) add('ptreq', 'me', 1, tr('PT chahta hai'), c.pt.requestNote ? `"${c.pt.requestNote}"` : tr('Personal Training ki request'));
+  if (g === 'over' && now() - c.exp < 14 * DAY) add('renew', 'end', 0, tr('Plan khatam'), tr('{0} ko', K.dts(c.exp)));
   if (g !== 'active') return out;
-  if (!c.unlimited && left(c) <= 7) add('renew', 'end', left(c), left(c) < 1 ? 'Aaj khatam' : `${Math.ceil(left(c))} din baaki`, K.dts(c.exp) + ' tak');
+  if (!c.unlimited && left(c) <= 7) add('renew', 'end', left(c), left(c) < 1 ? tr('Aaj khatam') : `${tr('{0} din baaki', Math.ceil(left(c)))}`, tr('{0} tak', K.dts(c.exp)));
   if (!isPT(c)) return out;
-  const P = c.pt, a = P && P.a; if (!a || !P.submittedAt) { add('form', 'wait', 1, 'Assessment form nahi bhara', 'Isi se plan banega'); return out; }
+  const P = c.pt, a = P && P.a; if (!a || !P.submittedAt) { add('form', 'wait', 1, tr('Assessment form nahi bhara'), tr('Isi se plan banega')); return out; }
   if (!q) return out;
   const last = q.ci[q.ci.length - 1], sun = sunday(), today = new Date().setHours(0, 0, 0, 0), end = planLast(q.tp);
   const due = !q.tp || (end && end - today <= DAY), wk = last && !q.rp.has(last.id);
   /* the week page has the report and the next plan on it, so both are one job */
-  if (wk) add('week', 'me', last.pain ? 1.5 : 2, last.pain ? 'Dard bataya hai' : 'Check-in aaya hai', due ? 'Report likho, agla plan bhejo' : 'Report likho', { pain: !!last.pain, w: last.id });
-  else if (!q.tp) add('train', 'me', 3, 'Training plan banana hai', 'Abhi koi plan nahi bheja');
-  else if (due) add('train', 'me', 3, 'Agle hafte ka plan banao', end < today ? 'Pichhla plan ' + K.dts(end) + ' ko khatam hua' : 'Ye plan ' + (end === today ? 'aaj' : 'kal') + ' khatam hoga');
-  if (!q.dp && !c.note.skipDiet) add('diet', 'me', 4, 'Diet plan banana hai', 'Abhi koi diet nahi bheji');
-  if (P.submittedAt < sun && !q.ci.some(x => x.id === ymdA(new Date(sun))) && new Date().getDay() !== 0) add('ci', 'wait', 2, 'Sunday check-in nahi bhara', 'Sunday ' + K.dts(sun));
+  if (wk) add('week', 'me', last.pain ? 1.5 : 2, last.pain ? tr('Dard bataya hai') : tr('Check-in aaya hai'), due ? tr('Report likho, agla plan bhejo') : tr('Report likho'), { pain: !!last.pain, w: last.id });
+  else if (!q.tp) add('train', 'me', 3, tr('Training plan banana hai'), tr('Abhi koi plan nahi bheja'));
+  else if (due) add('train', 'me', 3, tr('Agle hafte ka plan banao'), end < today ? tr('Pichhla plan {0} ko khatam hua', K.dts(end)) : end === today ? tr('Ye plan aaj khatam hoga') : tr('Ye plan kal khatam hoga'));
+  if (!q.dp && !c.note.skipDiet) add('diet', 'me', 4, tr('Diet plan banana hai'), tr('Abhi koi diet nahi bheji'));
+  if (P.submittedAt < sun && !q.ci.some(x => x.id === ymdA(new Date(sun))) && new Date().getDay() !== 0) add('ci', 'wait', 2, tr('Sunday check-in nahi bhara'), 'Sunday ' + K.dts(sun));
   return out;
 }
