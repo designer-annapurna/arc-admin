@@ -109,7 +109,7 @@ export const ymdT = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 export const nextMon = () => { const d = new Date(); d.setHours(0, 0, 0, 0); const k = (d.getDay() + 6) % 7; if (k) d.setDate(d.getDate() + 7 - k); return ymdT(d); };
 export const tpBlank = () => ({ name: '', start: nextMon(), weeks: 1, note: '', days: TDOW.map(() => ({ rest: true, name: '', note: '', items: [] })) });
 export const tpClone = p => JSON.parse(JSON.stringify({ name: p.name || '', start: p.start || nextMon(), weeks: +p.weeks || 1, note: p.note || '', days: TDOW.map((_, k) => { const d = (p.days || [])[k] || {}; return { rest: !!d.rest || !(d.items || []).length && d.rest !== false, name: d.name || '', note: d.note || '', items: (d.items || []).map(x => ({ ...x })) }; }) }));
-/* a hidden repeat (client app v154: Barbell Row) → the exercise that stays */
+/* a hidden repeat (client app v155: Barbell Row) → the exercise that stays */
 const stay = id => (LIBS.raw.find(e => e.id === id) || {}).to || id, stayN = n => { const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), e = LIBS.raw.find(r => r.to && r.hidden && k(r.name) === k(n)); return e ? rows().find(r => r.id === e.to && r.status !== 'deleted') || null : null; };
 export const tpEx = x => { const L = rows(), nm = String(x.name || '').toLowerCase(); return (x.ex && L.find(r => r.id === stay(x.ex) && r.status !== 'deleted')) || (nm && L.find(r => r.status !== 'deleted' && r.name.toLowerCase() === nm)) || stayN(x.name); };
 export const tpRun = x => (x.k || (tpEx(x) || {}).k) === 'kt';
