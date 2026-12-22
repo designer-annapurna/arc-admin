@@ -1,11 +1,11 @@
 /* Arc Admin (v200, written from scratch 22 Dec 2026). Three tabs: Aaj (what has to be done), Clients, Paise. Everything else is in Settings.
    A client has one page: on top what to do now, below it one row per job, and each job is its own page.
    data.js = Firebase, coach.js = coaching logic, ui.js = routes, sheets, motion. The pages are here and in coachpages.js. */
-import * as K from './coach.js?v=201';
-import * as S from './data.js?v=201';
-import { $, ic, R, start, go, tab, back, leave, sheet, sure, menu, toast, busy, enter, arc, party, sheetOpen, swap, moved } from './ui.js?v=201';
-import { coachPages, welSheet, forget } from './coachpages.js?v=201';
-import { tr, lazy, LANG, setLang } from './lang.js?v=201';
+import * as K from './coach.js?v=202';
+import * as S from './data.js?v=202';
+import { $, ic, R, start, go, tab, back, leave, sheet, sure, menu, toast, busy, enter, arc, party, sheetOpen, swap, moved } from './ui.js?v=202';
+import { coachPages, welSheet, forget } from './coachpages.js?v=202';
+import { tr, lazy, LANG, setLang } from './lang.js?v=202';
 const { D, nameOf, group, left, isPT, hasReq, fmtPh, why, ls } = S, { esc, dt, dts, dtt, DAY, now, ymdA } = K;
 const view = $('view');
 export const APP = S.APP;
@@ -340,7 +340,7 @@ const langSw = cls => `<div class="${cls}" role="radiogroup" aria-label="Languag
 const themeSw = cls => `<div class="${cls}" role="radiogroup" aria-label="Theme">${[['system', 'auto', 'Auto'], ['dark', 'moon', 'Dark'], ['light', 'sun', 'Light']].map(([k, i, n]) => `<button type="button" role="radio" data-a="th" data-i="${k}" aria-checked="${(window.THEMEP || 'system') === k}">${ic(i)}<span>${n}</span></button>`).join('')}</div>`;
 let gateNow = null;
 const redraw = () => ready ? draw(null) : gateNow && gateNow();
-COMMON.th = k => { window.setTheme(k); redraw(); };
+COMMON.th = k => window.setTheme(k, redraw);
 COMMON.lg = k => { if (k === LANG) return; const f = () => { setLang(k); shell(); redraw(); }; if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(f).ready.catch(() => { }); else f(); };
 /* the words that stand in index.html */
 function shell() {
