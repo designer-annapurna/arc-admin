@@ -1,7 +1,7 @@
 /* Arc Admin: coaching logic without any page code. Labels of the client forms, training numbers, plan and diet checks,
    the AI prompts and reading the AI's answer, the food list, PDF export. Everything here was proven in the old admin app (v62–v150);
    data shapes are the ones the client app reads, so do not change them on one side only. */
-import { tr } from './lang.js?v=203';
+import { tr } from './lang.js?v=204';
 export const DAY = 864e5, now = () => Date.now();
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const dt = ms => ms ? new Date(ms).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
@@ -109,14 +109,16 @@ export const ymdT = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 export const nextMon = () => { const d = new Date(); d.setHours(0, 0, 0, 0); const k = (d.getDay() + 6) % 7; if (k) d.setDate(d.getDate() + 7 - k); return ymdT(d); };
 export const tpBlank = () => ({ name: '', start: nextMon(), weeks: 1, note: '', days: TDOW.map(() => ({ rest: true, name: '', note: '', items: [] })) });
 export const tpClone = p => JSON.parse(JSON.stringify({ name: p.name || '', start: p.start || nextMon(), weeks: +p.weeks || 1, note: p.note || '', days: TDOW.map((_, k) => { const d = (p.days || [])[k] || {}; return { rest: !!d.rest || !(d.items || []).length && d.rest !== false, name: d.name || '', note: d.note || '', items: (d.items || []).map(x => ({ ...x })) }; }) }));
-export const tpEx = x => { const L = rows(), nm = String(x.name || '').toLowerCase(); return (x.ex && L.find(r => r.id === x.ex && r.status !== 'deleted')) || (nm && L.find(r => r.status !== 'deleted' && r.name.toLowerCase() === nm)) || null; };
+/* a hidden repeat (client app v154: Barbell Row) → the exercise that stays */
+const stay = id => (LIBS.raw.find(e => e.id === id) || {}).to || id, stayN = n => { const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), e = LIBS.raw.find(r => r.to && r.hidden && k(r.name) === k(n)); return e ? rows().find(r => r.id === e.to && r.status !== 'deleted') || null : null; };
+export const tpEx = x => { const L = rows(), nm = String(x.name || '').toLowerCase(); return (x.ex && L.find(r => r.id === stay(x.ex) && r.status !== 'deleted')) || (nm && L.find(r => r.status !== 'deleted' && r.name.toLowerCase() === nm)) || stayN(x.name); };
 export const tpRun = x => (x.k || (tpEx(x) || {}).k) === 'kt';
 export const tpLine = x => tpRun(x) ? [(+x.sets > 1 ? x.sets + ' × ' : '') + (x.km ? x.km + ' km' : ''), x.pace ? 'pace ' + x.pace + '/km' : '', x.tgt || ''].filter(Boolean).join(' · ') : `${x.sets || 3} sets${x.tgt ? ' × ' + x.tgt : ''}`;
 /* name → library row: exact (case / spaces / brackets ignored), then without the bracket, then a clear "contains" match */
 export function tpMatch(n) {
   const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), w = k(n); if (!w) return null;
   const pool = rows().filter(r => r.status !== 'deleted'), nb = x => k(String(x).replace(/\(.*?\)/g, ''));
-  return pool.find(r => k(r.name) === w) || pool.find(r => nb(r.name) === nb(n) && !/\(/.test(r.name)) || pool.find(r => nb(r.name) === nb(n))
+  return pool.find(r => k(r.name) === w) || stayN(n) || pool.find(r => nb(r.name) === nb(n) && !/\(/.test(r.name)) || pool.find(r => nb(r.name) === nb(n))
     || (c => c.length === 1 ? c[0] : null)(pool.filter(r => k(r.name).includes(w) || w.includes(k(r.name)) && k(r.name).length > 5));
 }
 export function tpCheck(v) {
@@ -327,7 +329,7 @@ export function dpParse(txt) {
 }
 /* exercise name and set format, same rules as the app (built-in, admin-added, or the client's own) */
 export function exInfo(id, custom) {
-  const r = rows().find(x => x.id === id); if (r) return r;
+  const r = rows().find(x => x.id === stay(id)); if (r) return r;
   const b = LIBS.raw.find(e => e.id === id); if (b) return { ...b, k: autoType(b) };
   const u = (custom || []).find(e => e.id === id); if (u) return { ...u, k: u.k || autoType(u) };
   return { id, name: 'Exercise', k: 'wr' };
