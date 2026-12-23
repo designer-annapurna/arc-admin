@@ -83,7 +83,7 @@ export function blocked(r, a, lim) {
 
 /* ================= the coach's direction =================
    Every field may be missing or 'auto': then the planner decides. Kept in admin_notes/{uid}.dir, which only the admin can read. */
-export const DIR0 = { train: 'auto', place: 'auto', goal: 'auto', way: 'auto', split: 'auto', mixrun: 'auto', cardio: 'auto', hard: 'auto', days: 'auto', off: 'auto', race: 'auto', focus: [], must: [], no: [], fyes: [], fno: [], note: '' };
+export const DIR0 = { train: 'auto', place: 'auto', goal: 'auto', way: 'auto', split: 'auto', mixrun: 'auto', cardio: 'auto', hard: 'auto', days: 'auto', off: 'auto', race: 'auto', focus: [], must: [], no: [], /* food */ meals: 'auto', kcal: 'auto', prot: 'auto', whey: 'auto', budget: 'auto', fyes: [], fno: [], note: '' };
 export const dirOf = c => ({ ...DIR0, ...((c.note && c.note.dir) || {}) });
 export const FOCUS = ['Chest', 'Back', 'Shoulders', 'Biceps', 'Triceps', 'Legs', 'Glutes', 'Core'];
 /* the client's goals with the coach's goal in front */
@@ -283,8 +283,15 @@ export function progress(cur, W, from, to, hold) {
   log.forEach(({ r, S, at, past }, id) => { if (!['wr', 'r'].includes(r.k)) return; const x = plan.get(id), t = x && span(x.tgt), top = Math.max(...S.map(q => +q.w || 0)), T = S.filter(q => (+q.w || 0) >= top * .95), low = t && T.every(q => q.r < t[0]), full = t && T.length >= Math.min(2, +x.sets || 1) && T.every(q => q.r >= t[1]), big = /squat|deadlift|leg press|hip thrust/i.test(r.name) && top >= 40;
     /* two weeks or more since the last time: start lighter. The same weight with no more reps in four workouts: step back once, then up again */
     const gap = Math.floor((to - at) / DAY), rest = gap >= 28 ? .8 : gap >= 14 ? .9 : 1, bestR = L => Math.max(...L.filter(q => (+q.w || 0) >= top * .98).map(q => +q.r), 0), stuck = rest === 1 && top > 0 && !hold && past.length === 3 && !full && past.every(L => Math.abs(Math.max(...L.map(q => +q.w || 0)) - top) < top * .02) && bestR(T) <= bestR(past[2]) && bestR(T) <= bestR(past[1]);
-    const step = r.equip === 'Dumbbell' ? (top >= 15 ? 2.5 : 1) : big ? 5 : 2.5, up = full && !hold && rest === 1 && at >= from, kg = r.k !== 'wr' || !top ? 0 : rest < 1 ? Math.max(1, r5(top * rest)) : stuck ? Math.max(1, r5(top * .9)) : low ? Math.max(1, r5(top * .92)) : up ? top + step : top; out.set(id, { kg, top, reps: Math.max(...T.map(q => +q.r)), up, down: low, gap: rest < 1 ? gap : 0, stuck, done: at >= from }); });
+    const step = r.equip === 'Dumbbell' ? (top >= 15 ? 2.5 : 1) : big ? 5 : 2.5, up = full && !hold && rest === 1 && at >= from, kg = r.k !== 'wr' || !top ? 0 : rest < 1 ? Math.max(1, r5(top * rest)) : stuck ? Math.max(1, r5(top * .9)) : low ? Math.max(1, r5(top * .92)) : up ? top + step : top; out.set(id, { kg, top, reps: Math.max(...T.map(q => +q.r)), up, down: low, gap: rest < 1 ? gap : 0, stuck, done: at >= from, name: r.name, muscle: r.muscle, k: r.k }); });
   return out;
+}
+/* what the client can do now, from his own workouts: the very numbers makePlan works with. P = the map of progress(), v = the plan it is shown next to.
+   run: null = no running in this plan. lifts: the exercises of the plan first, then the rest */
+export function capacity(f, P, v) {
+  const R = f.run, on = new Set(v ? v.days.flatMap(d => d.rest ? [] : d.items.map(x => x.ex)) : []), at = [...FOCUS, 'Biceps'], ord = m => { const i = at.indexOf(m); return i < 0 ? 99 : i; };
+  return { run: R ? { known: R.known, longest: k1(R.longest), week: k1(R.week), pace: R.pace ? mmss(R.pace) : '', most: k1(R.longMax), top: mmss(R.top), race: f.race && f.race.est ? { km: f.race.km, est: f.race.est } : null } : null, did: f.did,
+    lifts: f.train === 'run' ? null : [...(P || [])].map(([id, x]) => ({ ...x, id, on: on.has(id) })).filter(x => x.top > 0 || x.reps > 0).sort((x, y) => y.on - x.on || ord(x.muscle) - ord(y.muscle) || y.top - x.top) };
 }
 /* both ends of a run. Runs known: km from 80% up to the most that is safe now, pace around his usual easy pace (by = [fast end, slow end] as parts of it).
    No run yet: only the maximum of both (lim), more = seconds a km slower than the top for this kind of run */
