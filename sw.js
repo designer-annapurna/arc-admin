@@ -3,7 +3,7 @@
 // Data (googleapis.com) is never cached here.
 // Files of other sites (Firebase SDK, fonts, exercise pictures) stay in their own store, so a new version also opens without internet.
 const V = '206', CACHE = 'arcadmin-v' + V, LIB = 'arcadm-lib';
-const SHELL = ['/', ...['admin.css', 'admin.js', 'coachpages.js', 'ui.js', 'data.js', 'coach.js', 'lang.js', 'en.js'].map(f => `/${f}?v=${V}`), '/admin.webmanifest', '/admin-light.webmanifest', '/admin-icon-192.png', '/img/desk-dark.webp', '/img/desk-light.webp', '/img/door-dark.webp', '/img/door-light.webp'];
+const SHELL = ['/', ...['admin.css', 'admin.js', 'coachpages.js', 'ui.js', 'data.js', 'coach.js', 'plan.js', 'diet.js', 'dirpage.js', 'lang.js', 'en.js'].map(f => `/${f}?v=${V}`), '/admin.webmanifest', '/admin-light.webmanifest', '/admin-icon-192.png', '/img/desk-dark.webp', '/img/desk-light.webp', '/img/door-dark.webp', '/img/door-light.webp'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('arcadmin-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const keep = (req, r) => { if (r && r.ok && r.status === 200) { const c = r.clone(), u = new URL(req.url); caches.open(u.origin !== location.origin ? LIB : CACHE).then(x => x.put(req, c)).catch(() => { }); } return r; };

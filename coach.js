@@ -153,9 +153,9 @@ export function tpParse(txt) {
   return { v, miss, report: String(j.report || '').trim().slice(0, 2000) };
 }
 /* the JSON format + rules + exercise list, shared by the first-plan prompt and the weekly one */
-export function tpFmt(start, report) {
-  const names = LIBS.MUSCLES.map(mu => { const r = rows().filter(x => x.muscle === mu && x.status !== 'deleted'); return r.length ? `${mu}: ${r.map(x => x.name).join(' | ')}` : ''; }).filter(Boolean).join('\n');
-  return `REPLY FORMAT
+export function tpFmt(start, report, x = {}) {
+  const L = x.pool || rows(), names = LIBS.MUSCLES.map(mu => { const r = L.filter(x => x.muscle === mu && x.status !== 'deleted'); return r.length ? `${mu}: ${r.map(x => x.name).join(' | ')}` : ''; }).filter(Boolean).join('\n');
+  return `${x.frame ? x.frame + '\n\n' : ''}REPLY FORMAT
 First write 3–5 short lines in simple Hinglish explaining the plan for me. Then give ONLY this JSON in one code block:
 {
   "name": "short plan name, e.g. Fat loss · Week 1",
@@ -164,10 +164,10 @@ First write 3–5 short lines in simple Hinglish explaining the plan for me. The
   "note": "one or two lines for the client, simple Hinglish",${report ? `
   "report": "my message to the client about the week that just ended: simple Hinglish, warm but honest, 4-8 short lines, second person (aap), what went well, what to change, what to focus on next week. No markdown.",` : ''}
   "days": [
-    { "day": "Mon", "name": "Push", "note": "optional", "items": [
-      { "name": "<exact exercise name from the list>", "sets": 4, "target": "8-10 reps", "note": "optional, e.g. RPE 7 or 40 kg" },
-      { "name": "Easy Run", "sets": 1, "km": 5, "pace": "6:45", "note": "conversational pace" } ] },
-    { "day": "Tue", "rest": true, "note": "20 min easy walk" }
+    { "day": "Mon", "name": "Chest + Triceps", "note": "optional", "items": [
+      { "name": "<exact exercise name from the list>", "sets": 4, "target": "8-10 reps", "note": "optional, e.g. 40 kg" } ] },
+    { "day": "Tue", "name": "Easy Run", "items": [ { "name": "Easy Run", "sets": 1, "km": 5, "pace": "6:45", "note": "conversational pace" } ] },
+    { "day": "Wed", "rest": true, "note": "20 min easy walk" }
   ]
 }
 RULES
@@ -240,15 +240,27 @@ export const dpClone = p => JSON.parse(JSON.stringify({ name: p.name || '', note
     if (x.m) return { n: x.n, q: x.q, u: x.u, m: x.m }; const k = (+x.q || 0) / perOf(x.u) || 1; return { n: x.n, q: +x.q || 0, u: x.u || 'piece', m: [+x.kcal / k || 0, +x.p / k || 0, +x.c / k || 0, +x.f / k || 0] }; }) })) })) }));
 export const dpSum = items => items.reduce((t, x) => { const s = itCalc(x); return { kcal: t.kcal + s.kcal, p: t.p + s.p, c: t.c + s.c, f: t.f + s.f }; }, { kcal: 0, p: 0, c: 0, f: 0 });
 export const dayTot = v => v.meals.reduce((t, m) => { const s = dpSum((m.opts[0] || { items: [] }).items); return { kcal: t.kcal + s.kcal, p: t.p + s.p, c: t.c + s.c, f: t.f + s.f }; }, { kcal: 0, p: 0, c: 0, f: 0 });
-/* targets from the assessment: Mifflin-St Jeor BMR × activity, then the first goal; protein by body weight, fat 25 % */
-export function dpTargets(a) {
+/* which way the weight should go: -1 down, 0 stay, 1 up. The coach's direction first, then health (nobody underweight, growing or pregnant is put on less food), then target weight and goal */
+export function dpWay(a, dir) {
+  const w = +a.weightKg, t = +a.targetKg || w, m = a.heightCm / 100, bmi = m ? w / (m * m) : 22, g = dir && dir.goal && dir.goal !== 'auto' ? dir.goal : (a.goals && a.goals[0]) || a.goal || 'general', baby = /pregnan|garbh|breast.?feed/i.test(`${a.conditionNote || ''} ${a.injuryNote || ''} ${a.habitNote || ''}`);
+  if (dir && dir.way && dir.way !== 'auto') return { down: -1, same: 0, up: 1 }[dir.way] || 0;
+  if (bmi && bmi < 18.5) return 1; if (baby || +a.age < 18 && bmi < 25) return t > w + 1 || g === 'muscle' ? 1 : 0;
+  if (t < w - 1.5) return -1; if (t > w + 1.5) return bmi >= 27 ? 0 : 1; return g === 'fatloss' && bmi >= 23 ? -1 : g === 'muscle' && bmi < 25 ? 1 : 0;
+}
+/* daily targets from the assessment: Mifflin-St Jeor BMR × activity, then less or more by the way the weight should go. Never below BMR or 1200 / 1500 kcal.
+   Protein by a sensible body weight (a very heavy body does not need 2 g for each kg) and by what the diet can really give. f = the diet form, dir = the coach's direction */
+export function dpTargets(a, f, dir) {
   const w = +a.weightKg, h = +a.heightCm, age = +a.age; if (!(w && h && age)) return null;
-  const bmr = 10 * w + 6.25 * h - 5 * age + (a.gender === 'Male' ? 5 : a.gender === 'Female' ? -161 : -78);
+  const bmr = 10 * w + 6.25 * h - 5 * age + (a.gender === 'Male' ? 5 : a.gender === 'Female' ? -161 : -78), bmi = w / (h / 100) ** 2, lv = { beginner: 0, intermediate: 1, advanced: 2 }[a.level] ?? 0;
   const act = Math.min(1.75, (a.job === 'active' ? 1.35 : 1.2) + Math.min(0.35, (+a.daysPerWeek || 0) * 0.05)), tdee = bmr * act;
-  const g = (a.goals && a.goals[0]) || a.goal || 'general', mul = g === 'fatloss' ? 0.8 : g === 'muscle' ? 1.1 : g === 'stamina' || g === 'marathon' ? 1.05 : 1;
-  const kcal = Math.round(tdee * mul / 10) * 10, pk = g === 'fatloss' || g === 'muscle' ? 2 : 1.6, p = Math.round(pk * Math.min(w, (+a.targetKg || w) + 10));
-  const f = Math.round(kcal * 0.25 / 9), c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
-  return { kcal, p, c, f, why: `BMR ${Math.round(bmr)} × activity ${act.toFixed(2)} = ${Math.round(tdee)} kcal maintenance; goal "${PTL.goal[g] || g}" → ${mul === 1 ? 'same' : (mul < 1 ? '−' : '+') + Math.round(Math.abs(1 - mul) * 100) + '%'}. Protein ${pk} g/kg, fat 25%.` };
+  const g = dir && dir.goal && dir.goal !== 'auto' ? dir.goal : (a.goals && a.goals[0]) || a.goal || 'general', way = dpWay(a, dir), runs = g === 'stamina' || g === 'marathon';
+  const by = way < 0 ? (runs || g === 'muscle' ? -.12 : bmi >= 30 ? -.22 : bmi >= 25 ? -.2 : -.15) : way > 0 ? (bmi >= 25 ? .05 : [.15, .1, .07][lv]) : runs ? .05 : 0;
+  const floor = Math.ceil(Math.max(bmr, a.gender === 'Male' ? 1500 : 1200) / 10) * 10, kcal = Math.max(floor, Math.round(tdee * (1 + by) / 10) * 10);
+  const type = (f && f.diet) || a.diet || 'veg', whey = !!(f && (f.supps || []).includes('whey')), plant = type === 'veg' || type === 'vegan', kidney = /kidney|gurd|creatinine|dialysis/i.test(`${a.conditionNote || ''} ${a.injuryNote || ''}`);
+  const ref = Math.min(w, Math.max(+a.targetKg || w, w * .75) + 10, 27 * (h / 100) ** 2), pk = kidney ? .8 : way || g === 'muscle' || g === 'fatloss' ? (plant && !whey ? 1.6 : plant ? 1.7 : 1.8) : plant && !whey ? 1.4 : 1.6;
+  const share = plant && !whey ? (type === 'vegan' ? .2 : .22) : type === 'egg' && !whey || f && f.budget === 'low' ? .26 : .32, p = Math.round(Math.min(pk * ref, kcal * share / 4)), fp = plant || type === 'egg' ? .28 : .25, ff = Math.round(kcal * fp / 9), c = Math.max(0, Math.round((kcal - p * 4 - ff * 9) / 4));
+  const real = Math.round((kcal / tdee - 1) * 100);
+  return { kcal, p, c, f: ff, floor, fp, way, why: tr('Body ko roz lagbhag {0} kcal chahiye (BMR {1} × {2}). Weight {3} hai, isliye {4}. Protein {5} g.', Math.round(tdee), Math.round(bmr), act.toFixed(2), way < 0 ? tr('kam karna') : way > 0 ? tr('badhana') : tr('barabar rakhna'), real ? `${real > 0 ? '+' : '−'}${Math.abs(real)}%` : tr('utni hi'), p) };
 }
 /* v101: a sabzi / curry / dal is eaten with roti, rice or something like it, so an option with one needs one of those too */
 export const DP_SIDE = /sabzi|sabji|bhaji|bhurji|curry|kadhi|\bdal\b|rajma|chole|sambar|palak paneer|korma|masala$/i;
@@ -276,9 +288,9 @@ export const DFL = { diet: { veg: 'Veg', egg: 'Eggetarian', nonveg: 'Non-veg', v
 export const dfl = (k, v) => Array.isArray(v) ? v.map(x => tr(DFL[k][x] || x)).join(', ') : tr(DFL[k][v] || v || '—');
 export const dpMac = s => `${Math.round(s.kcal)} kcal · P ${r1(s.p)} · C ${r1(s.c)} · F ${r1(s.f)}`;
 /* AI: prompt with the profile + diet form, and the AI's JSON back into the editor */
-export function dpPrompt(c, P, X, tgNow) {
+export function dpPrompt(c, P, X, tgNow, allowed = FOODS) {
   const f = X && X.form && X.form.f, s = dpTargets(P.a), tg = tgNow && +tgNow.kcal ? tgNow : s;
-  const foods = FGROUPS.map(g => `${g}: ${FOODS.filter(x => x.g === g).map(x => `${x.n} [${x.u}]`).join(' | ')}`).join('\n');
+  const foods = FGROUPS.map(g => `${g}: ${allowed.filter(x => x.g === g).map(x => `${x.n} [${x.u}] ${x.m[0]} kcal, ${x.m[1]} g protein`).join(' | ')}`).filter(x => !x.endsWith(': ')).join('\n');
   return `${profileText(c, P.a, P)}
 ${f ? `
 DIET FORM
@@ -311,7 +323,7 @@ RULES
 - A sabzi, curry or dal is never served alone: the same option must also have roti, chawal / rice, paratha, idli / dosa, chilla or bread with it.
 - 1 to 8 meals, max 3 options per meal, max 15 foods per option. Times as HH:MM (24 h).
 
-FOOD LIST (unit in brackets)
+FOOD LIST (unit in brackets; numbers are for 100 g or 100 ml, else for 1 unit)
 ${foods}`;
 }
 export function dpParse(txt) {
@@ -384,7 +396,7 @@ export function fallbackCopy(t) { const x = document.createElement('textarea'); 
 /* ---------- the two training prompts (v200) ----------
    first = profile + rules + the first week. week = what the client did + the Sunday check-in; the answer brings the report for the client AND next week's plan. */
 const WHO = `You are my expert strength and running coach assistant. I am Abhinav Vyas, a personal trainer. This chat is about ONE client of mine; I review everything before it goes to the client.`;
-export function firstPrompt(c, P) {
+export function firstPrompt(c, P, x) {
   return `${WHO}
 
 RULES FOR THIS WHOLE CHAT
@@ -399,14 +411,14 @@ ${profileText(c, P.a, P)}
 TASK
 Make the training plan for this client's FIRST WEEK. Plans are made one week at a time.
 
-${tpFmt(nextMon())}`;
+${tpFmt(nextMon(), false, x)}`;
 }
 /* the Mon–Sun week a Sunday check-in talks about; without a fresh check-in: the last 7 days */
 export function weekSpan(ci) {
   if (ci) { const s = new Date(ci.id + 'T00:00:00').getTime(); if (now() - s < 9 * DAY) return [s - 6 * DAY, s + DAY]; }
   return [now() - 7 * DAY, now()];
 }
-export function weekPrompt(c, P, W, L, cur, M) {
+export function weekPrompt(c, P, W, L, cur, M, x) {
   const a = P.a, last = L[L.length - 1], before = L.length > 1 ? L[L.length - 2] : null, [from, to] = weekSpan(last), st = stats(W, from, to), prev = stats(W, from - 7 * DAY, from);
   const start = cur ? tpNextStart(cur) : nextMon(), avail = last && last.nextDays != null ? last.nextDays : a.daysPerWeek, planned = cur ? cur.days.filter(d => !d.rest).length : a.daysPerWeek;
   const planTxt = cur ? cur.days.map((d, k) => `  - ${TDOW[k]}: ${d.rest ? 'Rest' + (d.note ? ` (${d.note})` : '') : `${d.name || 'Workout'}: ${d.items.map(x => `${x.name} ${tpLine(x)}${x.note ? ` [${x.note}]` : ''}`).join('; ')}`}`).join('\n') : '  (no plan was sent yet)';
@@ -443,7 +455,7 @@ TASK
 - "Confusing" feedback: simpler exercises. "Too easy": more sets or load.
 - Fit exactly ${avail} training day${avail === 1 ? '' : 's'}; the rest are rest days.
 
-${tpFmt(start, true)}`;
+${tpFmt(start, true, x)}`;
 }
 /* an assessment from an older form may miss fields: fill them so no page or prompt breaks */
 export const fixA = a => a ? { ...a, name: a.name || 'Client', injuries: Array.isArray(a.injuries) ? a.injuries : ['none'], conditions: Array.isArray(a.conditions) ? a.conditions : ['none'], daysPerWeek: +a.daysPerWeek || 3, sessionMin: +a.sessionMin || 45, weightKg: +a.weightKg || 0, targetKg: +a.targetKg || +a.weightKg || 0, heightCm: +a.heightCm || 0 } : null;
