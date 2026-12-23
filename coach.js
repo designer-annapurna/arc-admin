@@ -138,7 +138,9 @@ export const tpBlank = () => ({ name: '', start: nextMon(), weeks: 1, note: '', 
 export const tpClone = p => JSON.parse(JSON.stringify({ name: p.name || '', start: p.start || nextMon(), weeks: +p.weeks || 1, note: p.note || '', days: TDOW.map((_, k) => { const d = (p.days || [])[k] || {}; return { rest: !!d.rest || !(d.items || []).length && d.rest !== false, name: d.name || '', note: d.note || '', items: (d.items || []).map(x => ({ ...x })) }; }) }));
 /* a hidden repeat (client app v155: Barbell Row) → the exercise that stays */
 const stay = id => (LIBS.raw.find(e => e.id === id) || {}).to || id, stayN = n => { const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), e = LIBS.raw.find(r => r.to && r.hidden && k(r.name) === k(n)); return e ? rows().find(r => r.id === e.to && r.status !== 'deleted') || null : null; };
-export const tpEx = x => { const L = rows(), nm = String(x.name || '').toLowerCase(); return (x.ex && L.find(r => r.id === stay(x.ex) && r.status !== 'deleted')) || (nm && L.find(r => r.status !== 'deleted' && r.name.toLowerCase() === nm)) || stayN(x.name); };
+/* the name an exercise had before it was renamed (imgName) → the exercise; asked only when no shown name fits */
+const oldN = n => { const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), w = k(n); return w && rows().find(r => r.status !== 'deleted' && k(r.imgName) === w) || null; };
+export const tpEx = x => { const L = rows(), nm = String(x.name || '').toLowerCase(); return (x.ex && L.find(r => r.id === stay(x.ex) && r.status !== 'deleted')) || (nm && L.find(r => r.status !== 'deleted' && r.name.toLowerCase() === nm)) || stayN(x.name) || oldN(x.name); };
 export const tpRun = x => (x.k || (tpEx(x) || {}).k) === 'kt';
 /* a run's distance and pace. km and pace alone = exactly that. kmMin / paceMax = the other end of a range (pace: the slower end). lim = what has no other end is a maximum: not further, not faster */
 const kmLine = x => !x.km ? '' : x.kmMin && +x.kmMin < +x.km ? `${x.kmMin}–${x.km} km` : x.lim && !x.kmMin ? tr('{0} km tak', x.km) : `${x.km} km`;
@@ -149,7 +151,7 @@ export const tpLine = x => tpRun(x) ? [(+x.sets > 1 ? x.sets + ' × ' : '') + km
 export function tpMatch(n) {
   const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), w = k(n); if (!w) return null;
   const pool = rows().filter(r => r.status !== 'deleted'), nb = x => k(String(x).replace(/\(.*?\)/g, ''));
-  return pool.find(r => k(r.name) === w) || stayN(n) || pool.find(r => nb(r.name) === nb(n) && !/\(/.test(r.name)) || pool.find(r => nb(r.name) === nb(n))
+  return pool.find(r => k(r.name) === w) || stayN(n) || oldN(n) || pool.find(r => nb(r.name) === nb(n) && !/\(/.test(r.name)) || pool.find(r => nb(r.name) === nb(n))
     || (c => c.length === 1 ? c[0] : null)(pool.filter(r => k(r.name).includes(w) || w.includes(k(r.name)) && k(r.name).length > 5));
 }
 export function tpCheck(v) {
