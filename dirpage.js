@@ -1,14 +1,14 @@
 /* Arc Admin: the coach's direction and the plans the app makes by itself.
    dirPage: the client's form, read by the app and next to every question, then the coach's own short form (everything starts on Auto), then "make the plan".
    buildTrain / buildDiet: drafts from the forms, the direction and the check-ins. madeBox: why the plan is like this and what to look at. */
-import * as K from './coach.js?v=211';
-import * as S from './data.js?v=211';
-import * as T from './plan.js?v=211';
-import * as F from './diet.js?v=211';
-import { $, ic, R, go, swap, sheet, toast, busy } from './ui.js?v=211';
-import { tr } from './lang.js?v=211';
-import { page, bar, head, row, dl, thumb, exFind } from './admin.js?v=211';
-import { withData, noForm, putDrafts, waiting, redoWeek, dietForm, asmtForm } from './coachpages.js?v=211';
+import * as K from './coach.js?v=212';
+import * as S from './data.js?v=212';
+import * as T from './plan.js?v=212';
+import * as F from './diet.js?v=212';
+import { $, ic, R, go, swap, sheet, toast, busy } from './ui.js?v=212';
+import { tr } from './lang.js?v=212';
+import { page, bar, head, row, dl, thumb, exFind } from './admin.js?v=212';
+import { withData, noForm, putDrafts, waiting, redoWeek, dietForm, asmtForm } from './coachpages.js?v=212';
 const { ls, why } = S, { esc, k1, PTL, DAY } = K, JP = o => JSON.parse(JSON.stringify(o)), ymdMs = s => new Date(s + 'T00:00:00').getTime();
 
 /* ---------- drafts ---------- */
