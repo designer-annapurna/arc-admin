@@ -182,7 +182,7 @@ function itemSheet(day, n0, save) {
     x.note = $('iN').value.trim(); await s.close(); save(); });
 }
 function pickSheet(cb) {
-  let q = '', mu = 'All'; const list = () => exFind(q, mu).slice(0, 80).map(r => `<button type="button" class="row ex" data-p="${esc(r.id)}">${thumb(r)}<span class="sp"><b>${esc(r.name)}</b><small>${esc(r.muscle)} · ${esc(r.equip)}</small></span><i class="go">${ic('plus', 2.4)}</i></button>`).join('') || '<p class="note">' + tr('Kuch nahi mila.') + '</p>';
+  let q = '', mu = 'All'; const list = () => exFind(q, mu).slice(0, 80).map(r => `<button type="button" class="row ex" data-p="${esc(r.id)}">${thumb(r)}<span class="sp"><b>${esc(r.name)}</b><small>${esc(K.partsOf(r).join(', '))} · ${esc(r.equip)}</small></span><i class="go">${ic('plus', 2.4)}</i></button>`).join('') || '<p class="note">' + tr('Kuch nahi mila.') + '</p>';
   const s = sheet(`<h2>${tr('Exercise jodo')}</h2><label class="find">${ic('search')}<input id="xQ" type="search" placeholder="${tr('Naam se dhoondo')}" autocomplete="off"></label>${mChips('All', 'data-m')}<div class="plist" id="xL">${list()}</div>`, { cls: 'tall' });
   s.m.addEventListener('input', e => { if (e.target.id === 'xQ') { q = e.target.value; $('xL').innerHTML = list(); } });
   s.m.addEventListener('click', async e => { const m = e.target.closest('[data-m]'); if (m) { mu = m.dataset.m; s.m.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b === m)); $('xL').innerHTML = list(); return; }

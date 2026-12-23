@@ -39,6 +39,8 @@ export function autoType(e) { if (e.k) return e.k; if (e.muscle === 'Running') r
   if (n.includes('(meters)')) return e.equip === 'Bodyweight' || e.equip === 'Other' && !/walk|sled/.test(n) ? 'd' : 'wd';
   if (e.equip === 'Bodyweight' && !n.startsWith('weighted')) return 'r'; return 'wr'; }
 
+/* every part of an exercise, the main one first (`also` comes from the library in app.js) */
+export const partsOf = r => [...new Set([r.muscle, ...(r.also || [])])].filter(Boolean);
 /* every built-in exercise with the admin's changes, plus the ones the admin added */
 export function rows() {
   const byBase = new Map(LIBS.cat.filter(d => d.base).map(d => [d.base, d]));
