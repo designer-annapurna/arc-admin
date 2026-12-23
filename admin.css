@@ -166,8 +166,8 @@ body:has(.hero) #top{color:#fff;background:linear-gradient(rgba(5,8,13,.6),trans
 .rl small{color:var(--mute);font-size:14.5px}
 .rl.bad b{color:var(--bad)}
 .rd .btn{margin-top:12px}
-.cap{margin:12px 0}.cap h3{margin:0;font-size:17px;font-weight:700}.cap>.hint{margin-top:4px}.cap h4{margin:16px 0 2px;font-size:15px;font-weight:700}
-.cp{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-top:1px solid var(--hair)}h4+.cp{border-top:0}.cp span{min-width:0}.cp b,.cp small{display:block;overflow-wrap:anywhere}.cp b{font-weight:600}.cp small{color:var(--mute);font-size:14.5px}.cp em{flex:none;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+.cap{margin:12px 0}.cap h3{margin:0;font-size:17px;font-weight:700}.cap>.hint{margin:4px 0 8px}.cap h4{margin:16px 0 2px;font-size:15px;font-weight:700}
+.cp{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:9px 0;border-top:1px solid var(--hair)}h4+.cp,.hint+.cp{border-top:0}.cp span{min-width:0}.cp b,.cp small{display:block;overflow-wrap:anywhere}.cp b{font-weight:600}.cp small{color:var(--mute);font-size:14.5px}.cp em{flex:none;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
 .cap .why{margin-bottom:0}.cap .why .cp{margin:0 16px}
 .alarm.am{background:var(--gt);color:var(--ink)}
 .alarm.am i,.alarm.am b{color:var(--gont)}
