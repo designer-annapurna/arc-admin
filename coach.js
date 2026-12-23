@@ -17,6 +17,17 @@ export function setLib(src) {
   LIBS.raw = LIB; LIBS.all = LIB.filter(e => !e.hidden); LIBS.MUSCLES = MUSCLES; LIBS.EQUIP = [...new Set(LIBS.all.map(e => e.equip))].sort();
 }
 export const TYPES = [['wr', 'Weight × Reps (kg aur reps)'], ['r', 'Sirf Reps (bodyweight)'], ['sec', 'Time (seconds)'], ['min', 'Time (minutes)'], ['d', 'Distance (meter)'], ['wd', 'Weight × Distance (kg aur meter)'], ['kt', 'Run (km aur time)']];
+/* What the planner works with. A form is checked by the app that sends it and only partly by the rules, so any text or number can stand in it: an unknown choice becomes the usual one,
+   an unknown injury or illness becomes "other" (the coach is told to look), an impossible number is left out. Pages show the form as it is (escaped), only the planner uses these. */
+const pickK = (map, v, d) => typeof v === 'string' && v in map ? v : d, listK = (map, L, d) => [...new Set((Array.isArray(L) ? L : []).map(x => pickK(map, x, d)).filter(Boolean))], numK = (v, lo, hi, d) => +v >= lo && +v <= hi ? +v : d, orNone = L => L.length ? L : ['none'];
+export function known(a0) {
+  const a = fixA(a0), weightKg = numK(a.weightKg, 20, 300, 0), goals = listK(PTL.goal, a.goals && a.goals.length ? a.goals : [a.goal], '');
+  return { ...a, train: pickK(PTL.train, a.train, ''), level: pickK(PTL.level, a.level, 'beginner'), runLevel: pickK(PTL.runLevel, a.runLevel, undefined), setup: pickK(PTL.setup, a.setup, 'gym'), job: pickK(PTL.job, a.job, 'desk'), diet: pickK(PTL.diet, a.diet, 'veg'), goals: goals.length ? goals : ['general'], goal: '',
+    injuries: orNone(listK(PTL.inj, a.injuries, 'other')), conditions: orNone(listK(PTL.cond, a.conditions, 'other')), age: numK(a.age, 8, 100, 0), weightKg, targetKg: numK(a.targetKg, 20, 300, weightKg), heightCm: numK(a.heightCm, 90, 250, 0), daysPerWeek: numK(a.daysPerWeek, 1, 7, 3), sessionMin: numK(a.sessionMin, 10, 240, 45), sleepHrs: numK(a.sleepHrs, 1, 24, 0) };
+}
+export const knownDiet = f => f ? { ...f, diet: pickK(DFL.diet, f.diet, ''), trainTime: pickK(DFL.trainTime, f.trainTime, 'varies'), cook: pickK(DFL.cook, f.cook, 'home'), outside: pickK(DFL.outside, f.outside, 'never'), budget: pickK(DFL.budget, f.budget, 'mid'), avoid: orNone(listK(DFL.avoid, f.avoid, 'other')), supps: orNone(listK(DFL.supps, f.supps, 'other')) } : f;
+/* the questions with an answer the app does not know */
+export const oddOf = a => [['Goal', PTL.goal, a.goals], ['Training', PTL.train, a.train], ['Level', PTL.level, a.level], ['Running level', PTL.runLevel, a.runLevel], [tr('Jagah'), PTL.setup, a.setup], ['Injury', PTL.inj, a.injuries], ['Health', PTL.cond, a.conditions], [tr('Khana'), PTL.diet, a.diet], [tr('Kaam'), PTL.job, a.job]].filter(([, map, v]) => (Array.isArray(v) ? v : v ? [v] : []).some(x => !pickK(map, x, ''))).map(x => x[0]);
 export const TLAB = Object.fromEntries(TYPES.map(([k, t]) => [k, t.split(' (')[0]]));
 export function autoType(e) { if (e.k) return e.k; if (e.muscle === 'Running') return 'kt'; const n = e.name.toLowerCase();
   if (n.includes('(seconds)')) return 'sec'; if (n.includes('(minutes)')) return 'min';
@@ -57,7 +68,7 @@ export const lvlOf = a => { const g = PTL.level[a.level] || a.level, r = PTL.run
 export const lst = (map, arr) => (arr || []).map(x => map[x] || x).join(', ');
 export const goalsOf = a => (a.goals && a.goals.length ? a.goals : a.goal ? [a.goal] : []).map(g => PTL.goal[g] || g);
 export const HB_HI = a => a.smoke === 'daily' || a.tobacco === 'daily' || a.alcohol === 'often' || a.alcohol === 'weekly';  /* tobacco: only on forms sent before v80 */
-export const habitsLine = a => a.smoke ? `Smoking/vape: ${PTL.smoke[a.smoke]} | Alcohol: ${PTL.alcohol[a.alcohol]}${a.tobacco ? ` | Tobacco: ${PTL.tobacco[a.tobacco]}` : ''}` : 'Not filled';
+export const habitsLine = a => a.smoke ? `Smoking/vape: ${PTL.smoke[a.smoke] || a.smoke} | Alcohol: ${PTL.alcohol[a.alcohol] || a.alcohol || '—'}${a.tobacco ? ` | Tobacco: ${PTL.tobacco[a.tobacco] || a.tobacco}` : ''}` : 'Not filled';
 export const hFmt = cm => { const t = Math.round(cm / 2.54); return `${Math.round(cm)} cm (${Math.floor(t / 12)}'${t % 12}")`; };
 export const MSL = [['weightKg', 'Weight', 'kg'], ['waistCm', 'Waist', 'cm'], ['chestCm', 'Chest', 'cm'], ['hipsCm', 'Hips', 'cm'], ['armCm', 'Arm', 'cm'], ['thighCm', 'Thigh', 'cm'], ['fatPct', 'Body fat', '%']];
 export const monA = id => new Date(id + '-01T00:00:00').toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
@@ -242,6 +253,7 @@ export const dpSum = items => items.reduce((t, x) => { const s = itCalc(x); retu
 export const dayTot = v => v.meals.reduce((t, m) => { const s = dpSum((m.opts[0] || { items: [] }).items); return { kcal: t.kcal + s.kcal, p: t.p + s.p, c: t.c + s.c, f: t.f + s.f }; }, { kcal: 0, p: 0, c: 0, f: 0 });
 /* which way the weight should go: -1 down, 0 stay, 1 up. The coach's direction first, then health (nobody underweight, growing or pregnant is put on less food), then target weight and goal */
 export function dpWay(a, dir) {
+  a = known(a);
   const w = +a.weightKg, t = +a.targetKg || w, m = a.heightCm / 100, bmi = m ? w / (m * m) : 22, g = dir && dir.goal && dir.goal !== 'auto' ? dir.goal : (a.goals && a.goals[0]) || a.goal || 'general', baby = /pregnan|garbh|breast.?feed/i.test(`${a.conditionNote || ''} ${a.injuryNote || ''} ${a.habitNote || ''}`);
   if (dir && dir.way && dir.way !== 'auto') return { down: -1, same: 0, up: 1 }[dir.way] || 0;
   if (bmi && bmi < 18.5) return 1; if (baby || +a.age < 18 && bmi < 25) return t > w + 1 || g === 'muscle' ? 1 : 0;
@@ -250,6 +262,7 @@ export function dpWay(a, dir) {
 /* daily targets from the assessment: Mifflin-St Jeor BMR × activity, then less or more by the way the weight should go. Never below BMR or 1200 / 1500 kcal.
    Protein by a sensible body weight (a very heavy body does not need 2 g for each kg) and by what the diet can really give. f = the diet form, dir = the coach's direction */
 export function dpTargets(a, f, dir) {
+  a = known(a); f = knownDiet(f);
   const w = +a.weightKg, h = +a.heightCm, age = +a.age; if (!(w && h && age)) return null;
   const bmr = 10 * w + 6.25 * h - 5 * age + (a.gender === 'Male' ? 5 : a.gender === 'Female' ? -161 : -78), bmi = w / (h / 100) ** 2, lv = { beginner: 0, intermediate: 1, advanced: 2 }[a.level] ?? 0;
   const act = Math.min(1.75, (a.job === 'active' ? 1.35 : 1.2) + Math.min(0.35, (+a.daysPerWeek || 0) * 0.05)), tdee = bmr * act;
@@ -285,7 +298,10 @@ export const DFL = { diet: { veg: 'Veg', egg: 'Eggetarian', nonveg: 'Non-veg', v
   avoid: { none: 'Kuch nahi', lactose: 'Doodh / lactose', gluten: 'Gluten (gehun)', nuts: 'Nuts / peanut', egg: 'Anda', onion_garlic: 'Pyaz-lehsun (Jain)', other: 'Kuch aur' },
   cook: { home: 'Ghar ka khana (family)', self: 'Khud banata hai', pg: 'PG / hostel / tiffin', out: 'Zyada bahar ka' }, outside: { never: 'Kabhi nahi', w12: '1-2 baar / hafta', w35: '3-5 baar / hafta', daily: 'Roz' },
   budget: { low: 'Kam', mid: 'Normal', high: 'Koi limit nahi' }, supps: { none: 'Kuch nahi', whey: 'Whey protein', creatine: 'Creatine', multi: 'Multivitamin', omega: 'Fish oil / omega-3', other: 'Kuch aur' } };
-export const dfl = (k, v) => Array.isArray(v) ? v.map(x => tr(DFL[k][x] || x)).join(', ') : tr(DFL[k][v] || v || '—');
+/* a word a client writes into a form ("constructor") must not find what every JS object carries */
+[...Object.values(PTL), ...Object.values(DFL)].forEach(o => Object.setPrototypeOf(o, null));
+const dfl1 = (k, v) => DFL[k][v] ? tr(DFL[k][v]) : String(v || '—');
+export const dfl = (k, v) => Array.isArray(v) ? v.map(x => dfl1(k, x)).join(', ') : dfl1(k, v);
 export const dpMac = s => `${Math.round(s.kcal)} kcal · P ${r1(s.p)} · C ${r1(s.c)} · F ${r1(s.f)}`;
 /* AI: prompt with the profile + diet form, and the AI's JSON back into the editor */
 export function dpPrompt(c, P, X, tgNow, allowed = FOODS) {

@@ -44,7 +44,7 @@ const PLAN = { 2: [['Lunch', 'main', .53, .3], ['Dinner', 'main', .47, .78]], 3:
   5: [['Breakfast', 'bf', .23, .06], ['Mid-morning', 'fruit', .09, .24], ['Lunch', 'main', .3, .42], ['Evening snack', 'snack', .13, .64], ['Dinner', 'main', .25, .85]], 6: [['Breakfast', 'bf', .21, .06], ['Mid-morning', 'fruit', .08, .22], ['Lunch', 'main', .28, .4], ['Evening snack', 'snack', .12, .62], ['Dinner', 'main', .23, .82], ['Bedtime', 'night', .08, .95]] };
 /* o: { checks, plan, dir, tg = targets the coach typed himself } */
 export function dietSpec(c, P, X, o = {}) {
-  const a = P.a, dir = { ...DIR0, ...(o.dir || {}) }, f = X && X.form ? X.form.f : null, type = (f && f.diet) || a.diet || 'veg', avoid = ((f && f.avoid) || []).filter(x => x !== 'none'), own = `${f ? f.dayFood + ' ' + f.likes : ''}`.toLowerCase(), lim = limits(a, o.checks), cur = X && X.cur, /* only the check-ins since this diet was sent (and the last one before it) say something about it */
+  const a = K.known(P.a), dir = { ...DIR0, ...(o.dir || {}) }, f = X && X.form ? K.knownDiet(X.form.f) : null, type = (f && f.diet) || a.diet || 'veg', avoid = ((f && f.avoid) || []).filter(x => x !== 'none'), own = `${f ? f.dayFood + ' ' + f.likes : ''}`.toLowerCase(), lim = limits(a, o.checks), cur = X && X.cur, /* only the check-ins since this diet was sent (and the last one before it) say something about it */
     moved = cur ? dietMove(a, (o.checks || []).filter(x => new Date(x.id + 'T00:00:00').getTime() >= (cur.sentAt || 0) - 8 * DAY), cur.tg, dir) : null, w = +((o.checks || []).slice(-1)[0] || {}).weightKg || a.weightKg, base = K.dpTargets({ ...a, weightKg: w }, f, dir);
   /* after check-ins the calories follow the weight, not the formula; a new direction starts again from the formula */
   let tg = o.tg || base; if (!o.tg && moved && base && !(dir.at && cur.sentAt && dir.at > cur.sentAt)) { const kcal = Math.max(base.floor, Math.round((+cur.tg.kcal + moved.by) / 10) * 10), p = Math.min(base.p, Math.round(kcal * .32 / 4)), ff = Math.round(kcal * base.fp / 9); tg = { ...base, kcal, p, f: ff, c: Math.max(0, Math.round((kcal - p * 4 - ff * 9) / 4)) }; }
@@ -122,6 +122,7 @@ function dietNote(S) {
 }
 /* ---------- the reasons, and what only the coach can judge ---------- */
 export function whyDiet(S) {
+  if (!S.base || !S.tg) return [];   /* no weight, height or age in the form */
   const L = [S.move ? S.move.why : S.base.why]; if (S.move) L.push(tr('Ab {0} kcal, pehle {1}.', S.tg.kcal, S.cur.tg.kcal)); L.push(tr('{0} meals, uske uthne-sone aur workout ke time ke hisaab se.', S.n)); if (S.cookNo) L.push(tr('Client PG ya bahar ka khata hai: sirf aasaani se milne wala khana.')); if (S.f && S.f.budget === 'low') L.push(tr('Budget kam hai: mehnge khane hata diye.'));
   if (S.said.length) L.push(tr('Client ne likha ki nahi khata: {0}. Diet me nahi hai.', S.said.join(', '))); return L.filter(Boolean);
 }

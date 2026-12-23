@@ -207,6 +207,8 @@ export default {
   'Client agle hafte ek bhi din free nahi hai.': 'The client has no free day next week.',
   'Running ka koi record nahi hai, isliye km form ke level se hain.': 'There are no logged runs, so distances come from the level in the form.',
   /* ---------- the client's form, analysed ---------- */
+  'Form me ye theek nahi bhara: {0}': 'Not filled properly in the form: {0}',
+  'App ne aam jawab maan liya hai. Client se poochho.': 'The app took the usual answer. Ask the client.',
   'Heart ki problem': 'Heart condition',
   'Doctor ki permission ke bina start mat karo. Plan me sirf halka kaam aur halki walk rahegi.': 'Do not start without the doctor\'s permission. The plan has only light work and easy walks.',
   'Pregnancy ya delivery likhi hai': 'Pregnancy or delivery mentioned',

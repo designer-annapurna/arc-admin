@@ -37,7 +37,7 @@ export function dirPage(c, here) {
 function show(c, ctx) {
   const a = c.pt.a, saved = T.dirOf(c), form = ctx.X.form && ctx.X.form.f, k = ls.json(fKey(c)); if (!DF || DF.id !== c.id) DF = { id: c.id, d: { ...T.DIR0, ...(k || saved) } }; const d = DF.d;
   const fr = o => T.frame(a, { checks: ctx.L, W: ctx.W, cur: ctx.cur, from: c.pt.submittedAt, dir: { ...d, ...o } }), f = fr({}), both = f.train === 'both', gym = f.train !== 'run', nameOfEx = id => (K.rows().find(r => r.id === id) || {}).name || '';
-  const auto = key => fr({ [key]: 'auto' }), kcal = K.dpTargets(a, form, d), wayT = { '-1': tr('Weight kam karna'), 0: tr('Weight barabar'), 1: tr('Weight badhana') }, g0 = T.goalsFor(a)[0];
+  const auto = key => fr({ [key]: 'auto' }), kcal = K.dpTargets(a, form, d), wayT = { '-1': tr('Weight kam karna'), 0: tr('Weight barabar'), 1: tr('Weight badhana') }, g0 = T.goalsFor(K.known(a))[0];
   const said = t => t ? `<p class="said"><b>${tr('Client:')}</b> ${t}</p>` : '', hint = t => `<p class="hint">${t}</p>`, chips = (key, O) => `<div class="chips" role="group">${[['auto', 'Auto'], ...O].map(([v, t]) => `<button type="button" data-a="set" data-i="${key}:${v}" aria-pressed="${String(d[key]) === String(v)}">${esc(t)}</button>`).join('')}</div>`;
   const pickd = (key, L, t, icn = 'plus') => `<div class="chips sm">${L.map(([v, n]) => `<button type="button" data-a="drop" data-i="${key}:${esc(v)}" aria-label="${tr('{0} hatao', esc(n))}">${esc(n)} ×</button>`).join('')}<button type="button" data-a="${key}">${ic(icn, 2.4)}${t}</button></div>`;
   const q = (t, s, body, h) => `<div class="cardx dq"><h3>${t}</h3>${said(s)}${body}${h ? hint(h) : ''}</div>`;
@@ -45,7 +45,7 @@ function show(c, ctx) {
   page(`${head(tr('Meri direction'))}
     <h2 class="stp"><i>1</i>${tr('Client ke form me kya hai')}</h2><div class="cardx rd">${T.readForm(a, T.frame(a, { checks: ctx.L, W: ctx.W, cur: ctx.cur, from: c.pt.submittedAt }), form, ctx.L).map(x => `<div class="rl ${x.k}"><i></i><span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</span></div>`).join('')}<button class="btn alt wide" type="button" data-a="full">${ic('form')}${tr('Poora form dekho')}</button></div>
     <h2 class="stp"><i>2</i>${tr('Aap kis direction me train karoge')}</h2><p class="lead">${tr('Sab kuch Auto par hai. Sirf wahi badlo jo aap alag chahte ho.')}</p>
-    ${q(tr('Goal'), esc(K.goalsOf(a).join(', ')), chips('goal', Object.entries(PTL.goal)), d.goal === 'auto' ? tr('Auto: client ka pehla goal, {0}.', PTL.goal[g0] || g0) : '')}
+    ${q(tr('Goal'), esc(K.goalsOf(a).join(', ')), chips('goal', Object.entries(PTL.goal)), d.goal === 'auto' ? tr('Auto: client ka pehla goal, {0}.', esc(PTL.goal[g0])) : '')}
     ${q(tr('Weight kis taraf'), `${k1(a.weightKg)} kg → ${k1(a.targetKg)} kg`, chips('way', [['down', tr('Kam')], ['same', tr('Barabar')], ['up', tr('Badhana')]]), kcal ? `${wayT[kcal.way]}: ${tr('roz {0} kcal, {1} g protein.', kcal.kcal, kcal.p)}` : '')}
     ${q(tr('Hafte me kitne din'), tr('{0} din, {1} min', a.daysPerWeek, a.sessionMin), chips('days', [1, 2, 3, 4, 5, 6].map(n => [n, String(n)])), f.fresh && f.fresh.nextDays != null ? tr('Is hafte check-in ke {0} din chalenge.', f.fresh.nextDays) : '')}
     ${both ? q(tr('Gym aur running ka hisaab'), esc(PTL.train.both), chips('mixrun', [['more', tr('Gym zyada')], ['same', tr('Barabar')], ['less', tr('Running zyada')]]), tr('Abhi: gym {0} din, running {1} din.', f.days.filter(x => x.k === 'gym').length, f.days.filter(x => x.k === 'run').length)) : ''}
