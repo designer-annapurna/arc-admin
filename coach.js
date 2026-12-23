@@ -23,8 +23,17 @@ const pickK = (map, v, d) => typeof v === 'string' && v in map ? v : d, listK = 
 export function known(a0) {
   const a = fixA(a0), weightKg = numK(a.weightKg, 20, 300, 0), goals = listK(PTL.goal, a.goals && a.goals.length ? a.goals : [a.goal], '');
   return { ...a, train: pickK(PTL.train, a.train, ''), level: pickK(PTL.level, a.level, 'beginner'), runLevel: pickK(PTL.runLevel, a.runLevel, undefined), setup: pickK(PTL.setup, a.setup, 'gym'), job: pickK(PTL.job, a.job, 'desk'), diet: pickK(PTL.diet, a.diet, 'veg'), goals: goals.length ? goals : ['general'], goal: '',
-    injuries: orNone(listK(PTL.inj, a.injuries, 'other')), conditions: orNone(listK(PTL.cond, a.conditions, 'other')), age: numK(a.age, 8, 100, 0), weightKg, targetKg: numK(a.targetKg, 20, 300, weightKg), heightCm: numK(a.heightCm, 90, 250, 0), daysPerWeek: numK(a.daysPerWeek, 1, 7, 3), sessionMin: numK(a.sessionMin, 10, 240, 45), sleepHrs: numK(a.sleepHrs, 1, 24, 0), offDays: [...new Set((Array.isArray(a.offDays) ? a.offDays : []).filter(k => Number.isInteger(k) && k >= 0 && k < 7))].slice(0, 6).sort() };
+    injuries: orNone(listK(PTL.inj, a.injuries, 'other')), conditions: orNone(listK(PTL.cond, a.conditions, 'other')), age: numK(a.age, 8, 100, 0), weightKg, targetKg: numK(a.targetKg, 20, 300, weightKg), heightCm: numK(a.heightCm, 90, 250, 0), daysPerWeek: numK(a.daysPerWeek, 1, 7, 3), sessionMin: numK(a.sessionMin, 10, 240, 45), sleepHrs: numK(a.sleepHrs, 1, 24, 0), offDays: [...new Set((Array.isArray(a.offDays) ? a.offDays : []).filter(k => Number.isInteger(k) && k >= 0 && k < 7))].slice(0, 6).sort(), race: knownRace(a.race) };
 }
+/* a race, an exam run or his own running target: { kind, name, km, sec (target time, 0 = just finish), now (his time today, 0 = not given), date }. Anything without a distance or a real date is no target */
+export function knownRace(r) {
+  if (!r || typeof r !== 'object') return null; const km = numK(r.km, .1, 100, 0), d = /^20\d\d-\d\d-\d\d$/.test(r.date) ? new Date(r.date + 'T00:00:00') : null; if (!km || !d || ymdA(d) !== r.date) return null;
+  const sec = v => +v / km >= 120 && +v / km <= 1500 ? Math.round(+v) : 0; return { kind: ['race', 'exam', 'self'].includes(r.kind) ? r.kind : 'self', name: String(typeof r.name === 'string' ? r.name : '').trim().slice(0, 40), km: Math.round(km * 100) / 100, sec: sec(r.sec), now: sec(r.now), date: r.date };
+}
+/* seconds → 24:00 or 1:52:30 */
+export const clock = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+export const kmT = km => km < 1 ? `${Math.round(km * 1000)} m` : `${+(+km).toFixed(2)} km`;
+export const raceT = r => `${r.name || { race: 'Race', exam: 'Exam', self: tr('Apna target') }[r.kind]}, ${kmT(r.km)}${r.sec ? ` · ${clock(r.sec)}` : ''} · ${dt(new Date(r.date + 'T00:00:00').getTime())}`;
 /* the client today: the newest check-in weight counts, not the one in the form. startKg = the form's weight, hit = he has reached his target and has not gone far away from it again: -1 from above, 1 from below, 0 = not reached */
 export function nowOf(a0, checks) {
   const a = known(a0), L = (checks || []).filter(x => +x.weightKg >= 20 && +x.weightKg <= 300), t = a.targetKg, s = a.weightKg, w = L.length ? +L[L.length - 1].weightKg : s; if (!L.length) return a;
@@ -121,7 +130,7 @@ export function profileText(c, a, P) {
 - Goals (client's priority order): ${goalsOf(a).join(', ')}
 - Training level: ${lvlOf(a)}
 - Availability: ${a.daysPerWeek} days per week, ${a.sessionMin} minutes per session${known(a).offDays.length ? `, never on ${known(a).offDays.map(k => TDOW[k]).join(', ')}` : ''}
-- Equipment / setup: ${PTL.setup[a.setup] || a.setup}
+${known(a).race ? `- Running target: ${raceT(known(a).race)}\n` : ''}- Equipment / setup: ${PTL.setup[a.setup] || a.setup}
 - Injuries / pain: ${inj}${a.injuryNote ? `\n  Client's note: "${a.injuryNote}"` : ''}
 - Medical conditions: ${cond}${a.conditionNote ? `\n  Client's note: "${a.conditionNote}"` : ''}
 - Diet: ${PTL.diet[a.diet] || a.diet} | Sleep: ${a.sleepHrs} hours/night | Job: ${PTL.job[a.job] || a.job}
