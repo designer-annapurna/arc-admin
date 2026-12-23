@@ -85,10 +85,19 @@ PT mein aapko ye sab milega:
 📊 Mahine ka report card aur milestones, taaki progress saaf dikhe
 
 Workouts app mein log karte rehna, main sab dekhta rahunga. Koi bhi sawaal ho to WhatsApp karo. Chalo shuru karte hain! 💪`;
+/* every run of the client: the ones from the Running page and the ones done inside a workout (that is where the runs of his plan are saved). Walks are not runs.
+   sec = 0 when no time was given; fast = tempo, intervals and the like, so not his easy pace */
+export function runsOf(W) {
+  const own = (W.runs || []).filter(r => +r.km > 0).map(r => ({ date: r.date, km: +r.km, sec: +r.sec || 0 })), out = [];
+  (W.ws || []).forEach(w => w.items.forEach(it => { const ex = exInfo(it.ex, W.custom); if (ex.k !== 'kt' || /walk/i.test(ex.name) && !/run-walk/i.test(ex.name)) return; const S = it.sets.filter(s => s.done && +s.km > 0); if (!S.length) return; const date = ymdA(new Date(w.start)), km = S.reduce((a, s) => a + +s.km, 0);
+    out.push({ date, km, sec: S.every(s => +s.r > 0) ? S.reduce((a, s) => a + +s.r, 0) : 0, name: ex.name, w: w.id, fast: /tempo|interval|sprint|hill|trial|stride|fartlek|progression/i.test(ex.name) }); }));
+  /* written down in both places: once is enough */
+  return [...own.filter(r => !out.some(x => x.date === r.date && Math.abs(x.km - r.km) < .1)), ...out];
+}
 /* training numbers between two times */
 export function stats(W, from, to) {
   const ws = W.ws.filter(w => w.start >= from && w.start < to).sort((a, b) => a.start - b.start);
-  const runs = W.runs.filter(r => { const t = new Date(r.date + 'T12:00:00').getTime(); return t >= from && t < to && +r.km > 0; });
+  const runs = runsOf(W).filter(r => { const t = new Date(r.date + 'T12:00:00').getTime(); return t >= from && t < to; });
   const sets = ws.reduce((a, w) => a + w.items.reduce((b, it) => b + it.sets.filter(s => s.done).length, 0), 0);
   const vol = ws.reduce((a, w) => a + w.items.reduce((b, it) => b + it.sets.reduce((x, s) => x + (s.done ? (s.w || 0) * (s.r || 0) : 0), 0), 0), 0);
   const km = runs.reduce((a, r) => a + (+r.km || 0), 0), paces = runs.filter(r => +r.km >= 1 && +r.sec > 0).map(r => r.sec / r.km);
@@ -124,7 +133,11 @@ export const tpClone = p => JSON.parse(JSON.stringify({ name: p.name || '', star
 const stay = id => (LIBS.raw.find(e => e.id === id) || {}).to || id, stayN = n => { const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), e = LIBS.raw.find(r => r.to && r.hidden && k(r.name) === k(n)); return e ? rows().find(r => r.id === e.to && r.status !== 'deleted') || null : null; };
 export const tpEx = x => { const L = rows(), nm = String(x.name || '').toLowerCase(); return (x.ex && L.find(r => r.id === stay(x.ex) && r.status !== 'deleted')) || (nm && L.find(r => r.status !== 'deleted' && r.name.toLowerCase() === nm)) || stayN(x.name); };
 export const tpRun = x => (x.k || (tpEx(x) || {}).k) === 'kt';
-export const tpLine = x => tpRun(x) ? [(+x.sets > 1 ? x.sets + ' × ' : '') + (x.km ? x.km + ' km' : ''), x.pace ? 'pace ' + x.pace + '/km' : '', x.tgt || ''].filter(Boolean).join(' · ') : `${x.sets || 3} sets${x.tgt ? ' × ' + x.tgt : ''}`;
+/* a run's distance and pace. km and pace alone = exactly that. kmMin / paceMax = the other end of a range (pace: the slower end). lim = what has no other end is a maximum: not further, not faster */
+const kmLine = x => !x.km ? '' : x.kmMin && +x.kmMin < +x.km ? `${x.kmMin}–${x.km} km` : x.lim && !x.kmMin ? tr('{0} km tak', x.km) : `${x.km} km`;
+const paceLine = x => !x.pace ? '' : x.paceMax && x.paceMax !== x.pace ? `pace ${x.pace}–${x.paceMax}/km` : x.lim && !x.paceMax ? tr('{0}/km se tez nahi', x.pace) : `pace ${x.pace}/km`;
+export const paceSec = p => { const m = /^(\d{1,2}):([0-5]\d)$/.exec(p || ''); return m ? +m[1] * 60 + +m[2] : 0; };
+export const tpLine = x => tpRun(x) ? [(+x.sets > 1 ? x.sets + ' × ' : '') + kmLine(x), paceLine(x), x.tgt || ''].filter(Boolean).join(' · ') : `${x.sets || 3} sets${x.tgt ? ' × ' + x.tgt : ''}`;
 /* name → library row: exact (case / spaces / brackets ignored), then without the bracket, then a clear "contains" match */
 export function tpMatch(n) {
   const k = x => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), w = k(n); if (!w) return null;
@@ -140,7 +153,8 @@ export function tpCheck(v) {
   v.days.forEach((d, k) => { if (d.rest) return; if (!d.items.length) e.push(`${tr('{0}: exercise jodo ya rest day banao.', dayH(k))}`);
     d.items.forEach(x => { const s = +x.sets; if (!(s >= 1 && s <= 20)) e.push(`${tr('{0} · {1}: sets 1 se 20 ke beech.', dayH(k), x.name)}`);
       if (x.km != null && x.km !== '' && !(+x.km >= 0.05 && +x.km <= 100)) e.push(`${tr('{0} · {1}: km 0.05 se 100 ke beech.', dayH(k), x.name)}`);
-      if (x.pace && !/^\d{1,2}:[0-5]\d$/.test(x.pace)) e.push(`${tr('{0} · {1}: pace aise likho 6:30.', dayH(k), x.name)}`); }); });
+      if (x.pace && !/^\d{1,2}:[0-5]\d$/.test(x.pace)) e.push(`${tr('{0} · {1}: pace aise likho 6:30.', dayH(k), x.name)}`);
+      if (x.kmMin && !(+x.kmMin >= .05 && +x.kmMin <= +x.km) || x.paceMax && !(paceSec(x.pace) && paceSec(x.paceMax) >= paceSec(x.pace))) e.push(`${tr('{0} · {1}: range ulti hai.', dayH(k), x.name)}`); }); });
   return [...new Set(e)];
 }
 /* the JSON inside an AI answer: the code block, or everything from the first { to the last }. Curly quotes and a comma too many (common after copying on a phone) are repaired */
@@ -372,7 +386,7 @@ export function exportAdminPdf(kind, c, v) {
     (v.days || []).forEach((d, k) => {
       if (d.rest) { rows.push({ _rest: true, cells: [dayH(k), 'Rest Day', '-', d.note || 'Light walk & recovery'] }); return; }
       (d.items || []).forEach((x, idx) => {
-        const run = tpRun(x), tgt = run ? `${x.sets || 1}x${x.km || 0} km${x.pace ? ' @ ' + x.pace + '/km' : ''}` : `${x.sets || 3} sets${x.tgt ? ' | ' + x.tgt : ''}`;
+        const run = tpRun(x), tgt = run ? tpLine(x).replace(/–/g, '-').replace(/×/g, 'x').replace(/ · /g, ' | ') : `${x.sets || 3} sets${x.tgt ? ' | ' + x.tgt : ''}`;
         rows.push([idx === 0 ? `${dayH(k)}${d.name ? ' | ' + d.name : ''}` : '', x.name || '', tgt, x.note || '-']);
       });
     });
@@ -440,7 +454,7 @@ export function weekPrompt(c, P, W, L, cur, M, x) {
   const planTxt = cur ? cur.days.map((d, k) => `  - ${TDOW[k]}: ${d.rest ? 'Rest' + (d.note ? ` (${d.note})` : '') : `${d.name || 'Workout'}: ${d.items.map(x => `${x.name} ${tpLine(x)}${x.note ? ` [${x.note}]` : ''}`).join('; ')}`}`).join('\n') : '  (no plan was sent yet)';
   const exLine = w => w.items.map(it => { const ex = exInfo(it.ex, W.custom), done = it.sets.filter(s => s.done); return done.length ? `${ex.name} ${done.map(s => setText(ex, s)).join(', ')}${it.note ? ` (client note: "${it.note}")` : ''}` : ''; }).filter(Boolean).join('; ');
   const sess = st.ws.map(w => `  - ${new Date(w.start).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}: ${w.name || 'Workout'} (${Math.round(((w.end || w.start) - w.start) / 60000)} min): ${exLine(w) || 'no sets marked done'}`).join('\n');
-  const runs = st.runs.map(r => `  - ${dayId(r.date)}: ${k1(r.km)} km in ${pace(r.sec || 0)}${+r.km >= 1 && r.sec ? ` (${pace(r.sec / r.km)} /km)` : ''}`).join('\n');
+  const runs = st.runs.filter(r => !r.w).map(r => `  - ${dayId(r.date)}: ${k1(r.km)} km in ${pace(r.sec || 0)}${+r.km >= 1 && r.sec ? ` (${pace(r.sec / r.km)} /km)` : ''}`).join('\n');
   const ci = last ? `SUNDAY CHECK-IN (${dayId(last.id)})${now() - new Date(last.id + 'T00:00:00').getTime() >= 9 * DAY ? ' — older check-in, this week\'s is not filled yet' : ''}
 - How the plan felt: ${PTL.fb[last.feedback] || last.feedback || 'not said'}${last.feedbackNote ? ` — "${last.feedbackNote}"` : ''}
 - Energy: ${last.energy}/5 | Weight: ${k1(last.weightKg)} kg${before ? ` (previous ${k1(before.weightKg)} kg)` : ''}, start ${k1(a.weightKg)} kg, target ${k1(a.targetKg)} kg

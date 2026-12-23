@@ -178,7 +178,7 @@ export async function sendPlan(c, v) {
   const cur = await plan(c), ver = (cur ? cur.ver : 0) + 1, s = (x, n) => String(x || '').trim().slice(0, n);
   const days = v.days.map(x => x.rest || !x.items.length ? { rest: true, name: '', note: s(x.note, 200), items: [] } : { rest: false, name: s(x.name, 40), note: s(x.note, 200),
     items: x.items.map(i => { const r = tpEx(i), run = tpRun(i), o = { ex: r ? r.id : null, name: (r ? r.name : i.name).slice(0, 60), muscle: r ? r.muscle : i.muscle || '', k: r ? r.k : i.k || '', sets: Math.round(+i.sets) };
-      if (run) { if (i.km != null && i.km !== '') o.km = Math.round(+i.km * 100) / 100; if (i.pace) o.pace = i.pace; } else if (i.tgt) o.tgt = s(i.tgt, 30); if (s(i.note, 200)) o.note = s(i.note, 200); return o; }) });
+      if (run) { if (i.km != null && i.km !== '') o.km = Math.round(+i.km * 100) / 100; if (i.pace) o.pace = i.pace; if (o.km && +i.kmMin > 0) o.kmMin = Math.round(+i.kmMin * 100) / 100; if (o.pace && i.paceMax) o.paceMax = i.paceMax; if (i.lim) o.lim = 1; } else if (i.tgt) o.tgt = s(i.tgt, 30); if (s(i.note, 200)) o.note = s(i.note, 200); return o; }) });
   const data = { name: s(v.name, 60) || 'Training plan', start: v.start, weeks: v.weeks, note: s(v.note, 500), days, ver };
   await commit(b => { const x = { ...data, sentAt: serverTimestamp(), by: me() }; b.set(d('pt', c.id, 'plan', 'current'), x); b.set(d('pt', c.id, 'plan', 'v' + ver), x); });
   const b = box(c), nv = { ...tpClone(data), ver, sentAt: now() }; b.tp = { v: nv }; if (b.q) b.q.tp = nv; return nv;
