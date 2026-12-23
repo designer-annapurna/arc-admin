@@ -23,7 +23,12 @@ const pickK = (map, v, d) => typeof v === 'string' && v in map ? v : d, listK = 
 export function known(a0) {
   const a = fixA(a0), weightKg = numK(a.weightKg, 20, 300, 0), goals = listK(PTL.goal, a.goals && a.goals.length ? a.goals : [a.goal], '');
   return { ...a, train: pickK(PTL.train, a.train, ''), level: pickK(PTL.level, a.level, 'beginner'), runLevel: pickK(PTL.runLevel, a.runLevel, undefined), setup: pickK(PTL.setup, a.setup, 'gym'), job: pickK(PTL.job, a.job, 'desk'), diet: pickK(PTL.diet, a.diet, 'veg'), goals: goals.length ? goals : ['general'], goal: '',
-    injuries: orNone(listK(PTL.inj, a.injuries, 'other')), conditions: orNone(listK(PTL.cond, a.conditions, 'other')), age: numK(a.age, 8, 100, 0), weightKg, targetKg: numK(a.targetKg, 20, 300, weightKg), heightCm: numK(a.heightCm, 90, 250, 0), daysPerWeek: numK(a.daysPerWeek, 1, 7, 3), sessionMin: numK(a.sessionMin, 10, 240, 45), sleepHrs: numK(a.sleepHrs, 1, 24, 0) };
+    injuries: orNone(listK(PTL.inj, a.injuries, 'other')), conditions: orNone(listK(PTL.cond, a.conditions, 'other')), age: numK(a.age, 8, 100, 0), weightKg, targetKg: numK(a.targetKg, 20, 300, weightKg), heightCm: numK(a.heightCm, 90, 250, 0), daysPerWeek: numK(a.daysPerWeek, 1, 7, 3), sessionMin: numK(a.sessionMin, 10, 240, 45), sleepHrs: numK(a.sleepHrs, 1, 24, 0), offDays: [...new Set((Array.isArray(a.offDays) ? a.offDays : []).filter(k => Number.isInteger(k) && k >= 0 && k < 7))].slice(0, 6).sort() };
+}
+/* the client today: the newest check-in weight counts, not the one in the form. startKg = the form's weight, hit = he has reached his target (and has not gone far away from it again) */
+export function nowOf(a0, checks) {
+  const a = known(a0), L = (checks || []).filter(x => +x.weightKg >= 20 && +x.weightKg <= 300), t = a.targetKg, s = a.weightKg, w = L.length ? +L[L.length - 1].weightKg : s; if (!L.length) return a;
+  const down = s && t < s - 1.5, up = s && t > s + 1.5; return { ...a, weightKg: w, startKg: s, hit: !!(down && w <= t + 2.5 && L.some(x => +x.weightKg <= t + .7) || up && w >= t - 2 && L.some(x => +x.weightKg >= t - .7)) };
 }
 export const knownDiet = f => f ? { ...f, diet: pickK(DFL.diet, f.diet, ''), trainTime: pickK(DFL.trainTime, f.trainTime, 'varies'), cook: pickK(DFL.cook, f.cook, 'home'), outside: pickK(DFL.outside, f.outside, 'never'), budget: pickK(DFL.budget, f.budget, 'mid'), avoid: orNone(listK(DFL.avoid, f.avoid, 'other')), supps: orNone(listK(DFL.supps, f.supps, 'other')) } : f;
 /* the questions with an answer the app does not know */
@@ -101,7 +106,7 @@ export function stats(W, from, to) {
   const sets = ws.reduce((a, w) => a + w.items.reduce((b, it) => b + it.sets.filter(s => s.done).length, 0), 0);
   const vol = ws.reduce((a, w) => a + w.items.reduce((b, it) => b + it.sets.reduce((x, s) => x + (s.done ? (s.w || 0) * (s.r || 0) : 0), 0), 0), 0);
   const km = runs.reduce((a, r) => a + (+r.km || 0), 0), paces = runs.filter(r => +r.km >= 1 && +r.sec > 0).map(r => r.sec / r.km);
-  return { ws, runs, days: new Set(ws.map(w => ymdA(new Date(w.start)))).size, sets, vol, prs: ws.flatMap(w => w.prs || []), km, longest: runs.reduce((a, r) => Math.max(a, +r.km || 0), 0), best: paces.length ? Math.min(...paces) : 0 };
+  return { ws, runs, days: new Set([...ws.map(w => ymdA(new Date(w.start))), ...runs.map(r => r.date)]).size, sets, vol, prs: ws.flatMap(w => w.prs || []), km, longest: runs.reduce((a, r) => Math.max(a, +r.km || 0), 0), best: paces.length ? Math.min(...paces) : 0 };
 }
 export const pct = (a, b) => b ? (a >= b ? '+' : '') + Math.round((a - b) / b * 100) + '%' : '';
 /* ---------- what the AI chat gets ---------- */
@@ -115,7 +120,7 @@ export function profileText(c, a, P) {
 - Wants to do: ${a.train ? PTL.train[a.train] : 'not given'}
 - Goals (client's priority order): ${goalsOf(a).join(', ')}
 - Training level: ${lvlOf(a)}
-- Availability: ${a.daysPerWeek} days per week, ${a.sessionMin} minutes per session
+- Availability: ${a.daysPerWeek} days per week, ${a.sessionMin} minutes per session${known(a).offDays.length ? `, never on ${known(a).offDays.map(k => TDOW[k]).join(', ')}` : ''}
 - Equipment / setup: ${PTL.setup[a.setup] || a.setup}
 - Injuries / pain: ${inj}${a.injuryNote ? `\n  Client's note: "${a.injuryNote}"` : ''}
 - Medical conditions: ${cond}${a.conditionNote ? `\n  Client's note: "${a.conditionNote}"` : ''}
@@ -270,7 +275,7 @@ export function dpWay(a, dir) {
   a = known(a);
   const w = +a.weightKg, t = +a.targetKg || w, m = a.heightCm / 100, bmi = m ? w / (m * m) : 22, g = dir && dir.goal && dir.goal !== 'auto' ? dir.goal : (a.goals && a.goals[0]) || a.goal || 'general', baby = /pregnan|garbh|breast.?feed/i.test(`${a.conditionNote || ''} ${a.injuryNote || ''} ${a.habitNote || ''}`);
   if (dir && dir.way && dir.way !== 'auto') return { down: -1, same: 0, up: 1 }[dir.way] || 0;
-  if (bmi && bmi < 18.5) return 1; if (baby || +a.age < 18 && bmi < 25) return t > w + 1 || g === 'muscle' ? 1 : 0;
+  if (bmi && bmi < 18.5) return 1; if (a.hit) return 0; if (baby || +a.age < 18 && bmi < 25) return t > w + 1 || g === 'muscle' ? 1 : 0;
   if (t < w - 1.5) return -1; if (t > w + 1.5) return bmi >= 27 ? 0 : 1; return g === 'fatloss' && bmi >= 23 ? -1 : g === 'muscle' && bmi < 25 ? 1 : 0;
 }
 /* daily targets from the assessment: Mifflin-St Jeor BMR × activity, then less or more by the way the weight should go. Never below BMR or 1200 / 1500 kcal.
@@ -279,7 +284,7 @@ export function dpTargets(a, f, dir) {
   a = known(a); f = knownDiet(f);
   const w = +a.weightKg, h = +a.heightCm, age = +a.age; if (!(w && h && age)) return null;
   const bmr = 10 * w + 6.25 * h - 5 * age + (a.gender === 'Male' ? 5 : a.gender === 'Female' ? -161 : -78), bmi = w / (h / 100) ** 2, lv = { beginner: 0, intermediate: 1, advanced: 2 }[a.level] ?? 0;
-  const act = Math.min(1.75, (a.job === 'active' ? 1.35 : 1.2) + Math.min(0.35, (+a.daysPerWeek || 0) * 0.05)), tdee = bmr * act;
+  const days = Math.min(6, dir && +dir.days > 0 ? +dir.days : +a.daysPerWeek || 0), act = Math.min(1.75, (a.job === 'active' ? 1.35 : 1.2) + Math.min(0.4, days * 0.05 * Math.min(1.4, Math.max(.5, (+a.sessionMin || 45) / 50)))), tdee = bmr * act;
   const g = dir && dir.goal && dir.goal !== 'auto' ? dir.goal : (a.goals && a.goals[0]) || a.goal || 'general', way = dpWay(a, dir), runs = g === 'stamina' || g === 'marathon';
   const by = way < 0 ? (runs || g === 'muscle' ? -.12 : bmi >= 30 ? -.22 : bmi >= 25 ? -.2 : -.15) : way > 0 ? (bmi >= 25 ? .05 : [.15, .1, .07][lv]) : runs ? .05 : 0;
   const floor = Math.ceil(Math.max(bmr, a.gender === 'Male' ? 1500 : 1200) / 10) * 10, kcal = Math.max(floor, Math.round(tdee * (1 + by) / 10) * 10);
