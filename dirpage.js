@@ -5,7 +5,7 @@ import * as K from './coach.js?v=207';
 import * as S from './data.js?v=207';
 import * as T from './plan.js?v=207';
 import * as F from './diet.js?v=207';
-import { $, ic, go, sheet, toast, busy } from './ui.js?v=207';
+import { $, ic, R, go, sheet, toast, busy } from './ui.js?v=207';
 import { tr } from './lang.js?v=207';
 import { page, bar, head, row, dl, thumb, exFind } from './admin.js?v=207';
 import { withData, noForm, putDrafts, dietForm, asmtForm } from './coachpages.js?v=207';
@@ -66,6 +66,7 @@ function show(c, ctx) {
 const fullForm = (c, X) => sheet(`<h2>${tr('Client ka form')}</h2><h2 class="sh">Assessment</h2>${asmtForm(c)}<h2 class="sh">Diet form</h2>${X.form ? dietForm(X.form) : `<p class="note">${tr('Abhi nahi bhara.')}</p>`}`, { cls: 'tall' });
 async function make(c, ctx, d) {
   const dir = { ...JP(d), note: d.note.trim().slice(0, 500), at: K.now() }; try { await S.saveNote(c, { dir }); } catch (x) { toast(why(x), true); return; } forgetDir(c);
+  if (R.id !== c.id || R.s !== 'dir') return;   /* he went to another page while it was saving (slow net): nothing may open over that one. The plan pages make the drafts themselves */
   const due = planDue(ctx.cur, ctx.L), tp = due ? buildTrain(c, ctx) : null, X = ctx.X, dp = !c.note.skipDiet && (!X.cur || dirDiet(ctx, dir)) ? buildDiet(c, X, ctx.L) : null, put = tp && tp.f.n > 0 ? tp : null; await putDrafts(c, { tp: put, cur: ctx.cur, dp: dp && dp.v ? dp : null, X }); ready(c, put, dp && dp.v ? dp : null, ctx, tp);
 }
 /* a new direction changes the diet that runs only when it has to do with food */
