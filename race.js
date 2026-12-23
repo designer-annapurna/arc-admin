@@ -72,7 +72,7 @@ export function askRace(f) {
   if (f.train === 'gym') { L.push(tr('Client ka target hai: {0}. Par training sirf gym hai, isliye plan me running nahi hai.', t)); return L; }
   if (!f.race) { L.push(tr('Client ka target hai: {0}. Health ki wajah se uski taiyari plan me nahi hai, pehle doctor se poochho.', t)); return L; }
   const x = f.race; if (x.state === 'hard') L.push(tr('Target mushkil hai: abhi ka andaza {0}, target {1}, {2}. Km aur speed safe raftaar se hi badhenge. Client ko pehle bata do.', K.clock(x.est), K.clock(x.sec), raceWhen(x)));
-  if (x.short) L.push(tr('Distance ke liye time kam hai: abhi {0} km tak dauda hai, taiyari ke liye {1} km tak pahunchna chahiye.', k1(x.longest), k1(x.far)));
+  if (x.short && !f.run.known) L.push(tr('Distance ke liye time kam lag raha hai: taiyari ke liye {0} km tak pahunchna chahiye. Client se poochho abhi kitna daud leta hai.', k1(x.far))); else if (x.short) L.push(tr('Distance ke liye time kam hai: abhi {0} km tak dauda hai, taiyari ke liye {1} km tak pahunchna chahiye.', k1(x.longest), k1(x.far)));
   if (f.mode !== 'run' && x.sec && x.week < 8) L.push(tr('Abhi {0} hi chal raha hai, isliye time wala target mushkil hai.', f.mode === 'walk' ? 'walk' : 'run-walk')); else if (f.easyRun && f.run.known && x.sec && f.slow) L.push(tr('Dard, BP, umar ya weight ki wajah se tez running nahi rakhi. Time wale target par asar padega.'));
   const n = f.days.filter(d => d.k === 'run').length, want = x.km >= 10 ? 3 : 2; if (x.week > 1 && n < want) L.push(tr('Is target ke liye hafte me kam se kam {0} running din chahiye, abhi {1} hai. Client se zyada din maango.', want, n));
   return L;
