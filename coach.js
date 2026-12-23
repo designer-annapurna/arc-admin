@@ -25,10 +25,10 @@ export function known(a0) {
   return { ...a, train: pickK(PTL.train, a.train, ''), level: pickK(PTL.level, a.level, 'beginner'), runLevel: pickK(PTL.runLevel, a.runLevel, undefined), setup: pickK(PTL.setup, a.setup, 'gym'), job: pickK(PTL.job, a.job, 'desk'), diet: pickK(PTL.diet, a.diet, 'veg'), goals: goals.length ? goals : ['general'], goal: '',
     injuries: orNone(listK(PTL.inj, a.injuries, 'other')), conditions: orNone(listK(PTL.cond, a.conditions, 'other')), age: numK(a.age, 8, 100, 0), weightKg, targetKg: numK(a.targetKg, 20, 300, weightKg), heightCm: numK(a.heightCm, 90, 250, 0), daysPerWeek: numK(a.daysPerWeek, 1, 7, 3), sessionMin: numK(a.sessionMin, 10, 240, 45), sleepHrs: numK(a.sleepHrs, 1, 24, 0), offDays: [...new Set((Array.isArray(a.offDays) ? a.offDays : []).filter(k => Number.isInteger(k) && k >= 0 && k < 7))].slice(0, 6).sort() };
 }
-/* the client today: the newest check-in weight counts, not the one in the form. startKg = the form's weight, hit = he has reached his target (and has not gone far away from it again) */
+/* the client today: the newest check-in weight counts, not the one in the form. startKg = the form's weight, hit = he has reached his target and has not gone far away from it again: -1 from above, 1 from below, 0 = not reached */
 export function nowOf(a0, checks) {
   const a = known(a0), L = (checks || []).filter(x => +x.weightKg >= 20 && +x.weightKg <= 300), t = a.targetKg, s = a.weightKg, w = L.length ? +L[L.length - 1].weightKg : s; if (!L.length) return a;
-  const down = s && t < s - 1.5, up = s && t > s + 1.5; return { ...a, weightKg: w, startKg: s, hit: !!(down && w <= t + 2.5 && L.some(x => +x.weightKg <= t + .7) || up && w >= t - 2 && L.some(x => +x.weightKg >= t - .7)) };
+  const down = s && t < s - 1.5, up = s && t > s + 1.5; return { ...a, weightKg: w, startKg: s, hit: down && w <= t + 2.5 && L.some(x => +x.weightKg <= t + .7) ? -1 : up && w >= t - 2 && L.some(x => +x.weightKg >= t - .7) ? 1 : 0 };
 }
 export const knownDiet = f => f ? { ...f, diet: pickK(DFL.diet, f.diet, ''), trainTime: pickK(DFL.trainTime, f.trainTime, 'varies'), cook: pickK(DFL.cook, f.cook, 'home'), outside: pickK(DFL.outside, f.outside, 'never'), budget: pickK(DFL.budget, f.budget, 'mid'), avoid: orNone(listK(DFL.avoid, f.avoid, 'other')), supps: orNone(listK(DFL.supps, f.supps, 'other')) } : f;
 /* the questions with an answer the app does not know */
@@ -54,7 +54,7 @@ export const k1 = v => Math.round((+v || 0) * 10) / 10;
 export const pace = s => { s = Math.round(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const PTL = {
   train: { gym: 'Gym (strength training)', run: 'Running only', both: 'Hybrid (gym + running)' },
-  goal: { fatloss: 'Fat loss', muscle: 'Muscle gain', stamina: 'Running stamina', marathon: 'Marathon prep', general: 'General fitness' },
+  goal: { fatloss: 'Fat loss', muscle: 'Muscle gain', gain: 'Weight gain', stamina: 'Running stamina', marathon: 'Marathon prep', general: 'General fitness' },
   level: { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' },
   runLevel: { beginner: 'Beginner (new / under 5 km non-stop)', intermediate: 'Intermediate (5–10 km regularly)', advanced: 'Advanced (half marathon or more)' },
   setup: { gym: 'Commercial gym', home_none: 'Home, no equipment', home_db: 'Home, dumbbells / bands', run_only: 'Running only (track / road)' },
@@ -270,13 +270,15 @@ export const dpClone = p => JSON.parse(JSON.stringify({ name: p.name || '', note
     if (x.m) return { n: x.n, q: x.q, u: x.u, m: x.m }; const k = (+x.q || 0) / perOf(x.u) || 1; return { n: x.n, q: +x.q || 0, u: x.u || 'piece', m: [+x.kcal / k || 0, +x.p / k || 0, +x.c / k || 0, +x.f / k || 0] }; }) })) })) }));
 export const dpSum = items => items.reduce((t, x) => { const s = itCalc(x); return { kcal: t.kcal + s.kcal, p: t.p + s.p, c: t.c + s.c, f: t.f + s.f }; }, { kcal: 0, p: 0, c: 0, f: 0 });
 export const dayTot = v => v.meals.reduce((t, m) => { const s = dpSum((m.opts[0] || { items: [] }).items); return { kcal: t.kcal + s.kcal, p: t.p + s.p, c: t.c + s.c, f: t.f + s.f }; }, { kcal: 0, p: 0, c: 0, f: 0 });
-/* which way the weight should go: -1 down, 0 stay, 1 up. The coach's direction first, then health (nobody underweight, growing or pregnant is put on less food), then target weight and goal */
+/* goal and target weight say the opposite of each other: the weight stays and the coach asks the client. A goal the coach chose himself wins over the target */
+export const goalClash = (g, d) => g === 'fatloss' && d > 1.5 || g === 'gain' && d < -1.5;
+/* which way the weight should go: -1 down, 0 stay, 1 up. A reached target changes nothing by itself (owner, 23 Dec: he is told and decides). The coach's direction first, then health (nobody underweight, growing or pregnant is put on less food), then target weight and goal */
 export function dpWay(a, dir) {
   a = known(a);
   const w = +a.weightKg, t = +a.targetKg || w, m = a.heightCm / 100, bmi = m ? w / (m * m) : 22, g = dir && dir.goal && dir.goal !== 'auto' ? dir.goal : (a.goals && a.goals[0]) || a.goal || 'general', baby = /pregnan|garbh|breast.?feed/i.test(`${a.conditionNote || ''} ${a.injuryNote || ''} ${a.habitNote || ''}`);
   if (dir && dir.way && dir.way !== 'auto') return { down: -1, same: 0, up: 1 }[dir.way] || 0;
-  if (bmi && bmi < 18.5) return 1; if (a.hit) return 0; if (baby || +a.age < 18 && bmi < 25) return t > w + 1 || g === 'muscle' ? 1 : 0;
-  if (t < w - 1.5) return -1; if (t > w + 1.5) return bmi >= 27 ? 0 : 1; return g === 'fatloss' && bmi >= 23 ? -1 : g === 'muscle' && bmi < 25 ? 1 : 0;
+  if (bmi && bmi < 18.5) return 1; if (baby || +a.age < 18 && bmi < 25) return t > w + 1 || g === 'muscle' || g === 'gain' ? 1 : 0; if (goalClash(g, t - (+a.startKg || w))) return !(dir && dir.goal === g) ? 0 : g === 'gain' ? (bmi < 30 ? 1 : 0) : bmi >= 20 ? -1 : 0; if (a.hit) return a.hit;
+  if (t < w - 1.5) return -1; if (t > w + 1.5) return bmi >= (g === 'gain' ? 30 : 27) ? 0 : 1; if (g === 'gain') return bmi < 27 ? 1 : 0; return g === 'fatloss' && bmi >= 23 ? -1 : g === 'muscle' && bmi < 25 ? 1 : 0;
 }
 /* daily targets from the assessment: Mifflin-St Jeor BMR × activity, then less or more by the way the weight should go. Never below BMR or 1200 / 1500 kcal.
    Protein by a sensible body weight (a very heavy body does not need 2 g for each kg) and by what the diet can really give. f = the diet form, dir = the coach's direction */
@@ -286,7 +288,7 @@ export function dpTargets(a, f, dir) {
   const bmr = 10 * w + 6.25 * h - 5 * age + (a.gender === 'Male' ? 5 : a.gender === 'Female' ? -161 : -78), bmi = w / (h / 100) ** 2, lv = { beginner: 0, intermediate: 1, advanced: 2 }[a.level] ?? 0;
   const days = Math.min(6, dir && +dir.days > 0 ? +dir.days : +a.daysPerWeek || 0), act = Math.min(1.75, (a.job === 'active' ? 1.35 : 1.2) + Math.min(0.4, days * 0.05 * Math.min(1.4, Math.max(.5, (+a.sessionMin || 45) / 50)))), tdee = bmr * act;
   const g = dir && dir.goal && dir.goal !== 'auto' ? dir.goal : (a.goals && a.goals[0]) || a.goal || 'general', way = dpWay(a, dir), runs = g === 'stamina' || g === 'marathon';
-  const by = way < 0 ? (runs || g === 'muscle' ? -.12 : bmi >= 30 ? -.22 : bmi >= 25 ? -.2 : -.15) : way > 0 ? (bmi >= 25 ? .05 : [.15, .1, .07][lv]) : runs ? .05 : 0;
+  const by = way < 0 ? (runs || g === 'muscle' ? -.12 : bmi >= 30 ? -.22 : bmi >= 25 ? -.2 : -.15) : way > 0 ? (g === 'gain' ? (bmi >= 25 ? .08 : bmi < 20 ? .2 : .15) : bmi >= 25 ? .05 : [.15, .1, .07][lv]) : runs ? .05 : 0;
   const floor = Math.ceil(Math.max(bmr, a.gender === 'Male' ? 1500 : 1200) / 10) * 10, kcal = Math.max(floor, Math.round(tdee * (1 + by) / 10) * 10);
   const type = (f && f.diet) || a.diet || 'veg', whey = !!(f && (f.supps || []).includes('whey')), plant = type === 'veg' || type === 'vegan', kidney = /kidney|gurd|creatinine|dialysis/i.test(`${a.conditionNote || ''} ${a.injuryNote || ''}`);
   const ref = Math.min(w, Math.max(+a.targetKg || w, w * .75) + 10, 27 * (h / 100) ** 2), pk = kidney ? .8 : way || g === 'muscle' || g === 'fatloss' ? (plant && !whey ? 1.6 : plant ? 1.7 : 1.8) : plant && !whey ? 1.4 : 1.6;
