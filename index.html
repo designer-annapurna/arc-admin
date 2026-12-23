@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans:wght@400;600;700&display=swap" rel="stylesheet" crossorigin>
-<link rel="stylesheet" href="/admin.css?v=206">
+<link rel="stylesheet" href="/admin.css?v=207">
 </head>
 <body>
 <div id="boot" aria-hidden="true"><span class="brand">ARC <b>LOG</b><em>Admin</em></span><i></i></div>
@@ -43,6 +43,6 @@
 <script>/* the app could not start (no net at the first open, or a file did not arrive): say so instead of waiting for ever */
 (() => { const say = () => { const b = document.getElementById('boot'); if (!b || b.classList.contains('gone')) return; b.removeAttribute('aria-hidden'); b.classList.add('stuck'); let en = false; try { en = localStorage.getItem('arcadm_lang') === 'en'; } catch (e) { } const T = en ? ['The app could not open', 'Check your internet and open it again. Your data is safe.', 'Open again'] : ['App khul nahi paya', 'Internet check karo, phir dobara kholo. Data safe hai.', 'Dobara kholo']; b.innerHTML = `<div role="alert"><b>${T[0]}</b><p>${T[1]}</p><button class="btn" type="button">${T[2]}</button></div>`; b.querySelector('button').onclick = () => location.reload(); };
   setTimeout(say, 15000); window.__noStart = say; })();</script>
-<script type="module" src="/admin.js?v=206" onerror="__noStart()"></script>
+<script type="module" src="/admin.js?v=207" onerror="__noStart()"></script>
 </body>
 </html>
