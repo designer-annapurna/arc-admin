@@ -1,13 +1,13 @@
 /* Arc Admin: the coaching pages of one client. Week (check-in → report → next plan), training plan, diet plan, AI chat, workouts, body, forms, welcome message.
    A plan being edited is a draft on this phone (arcadm_tp_<uid>, arcadm_dp_<uid>) until "Client ko bhejo"; a report too (arcadm_rp_<uid>_<week>). */
-import * as K from './coach.js?v=211';
-import * as S from './data.js?v=211';
-import { $, ic, R, go, swap, mark, back, leave, sheet, sure, menu, toast, busy, party } from './ui.js?v=211';
-import { tr } from './lang.js?v=211';
-import * as T from './plan.js?v=211';
-import * as F from './diet.js?v=211';
-import { dirPage, steps, flow, buildTrain, buildDiet, planDue, curFaults, madeBox, capBox, forgetDir } from './dirpage.js?v=211';
-import { page, bar, head, moreBtn, row, empty, loading, failed, dl, draw, waLink, thumb, mChips, exFind } from './admin.js?v=211';
+import * as K from './coach.js?v=212';
+import * as S from './data.js?v=212';
+import { $, ic, R, go, swap, mark, back, leave, sheet, sure, menu, toast, busy, party } from './ui.js?v=212';
+import { tr } from './lang.js?v=212';
+import * as T from './plan.js?v=212';
+import * as F from './diet.js?v=212';
+import { dirPage, steps, flow, buildTrain, buildDiet, planDue, curFaults, madeBox, capBox, forgetDir } from './dirpage.js?v=212';
+import { page, bar, head, moreBtn, row, empty, loading, failed, dl, draw, waLink, thumb, mChips, exFind } from './admin.js?v=212';
 const { ls, nameOf, why, isPT } = S, { esc, dts, dt, dtt, dayId, k1, now, DAY, TDOW, TDOWH, PTL, t12 } = K;
 const JP = o => JSON.parse(JSON.stringify(o)), toDay = () => new Date().setHours(0, 0, 0, 0), ymdMs = s => new Date(s + 'T00:00:00').getTime(), plus = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return K.ymdT(d); };
 const at = (c, s, o = {}) => ({ p: 'client', id: c.id, s, ...o });
@@ -139,8 +139,8 @@ function showTrain(c, x, look1) {
       ${F0.length ? `<div class="alarm am"><i>${ic('warn')}</i><span><b>${tr('Client ke is plan me ye theek nahi')}</b>${F0.slice(0, 5).map(esc).join('<br>')}${F0.length > 5 ? `<br>${tr('aur {0}', F0.length - 5)}` : ''}</span></div><button class="btn wide gold" type="button" data-a="redo" style="margin-bottom:12px">${ic('ai')}${tr('App se isi hafte ka naya plan banao')}</button>` : ''}
       <div class="box dys">${v.days.map(dayRow).join('')}</div>${look ? capBox(T.capacity(B.f, B.P, v)) : ''}
       ${has && !R.fl ? `<button class="btn alt wide" type="button" data-a="dir">${ic('form')}${tr('Direction badlo')}</button>` : ''}`,
-    { ...(D1 ? D1.act : {}), dir: dirGo, redo: (i, b) => busy(b, () => redoIt(c, cur)), remake: () => { tpSet(c, B.v, cur, B.key); draw(0); toast(tr('Naya plan bana diya')); }, meta: () => metaSheet(c, cur), day: n => open(+n === k ? undefined : +n), nx: () => nextSheet(c, cur, has), more: () => trainMenu(c, cur, dirty, ai), send: (i, b) => sendPlan(c, cur, b), fine: () => { const er = K.tpCheck(v); if (er.length) { d.err = er; showTrain(c, x); return scrollTo({ top: 0, behavior: 'smooth' }); } d.ok = B ? B.key : 1; tpKeep(c, cur); back(); } }, D1 && D1.input);
-  bar(R.fl ? fineBar(dirty, tr('Workout theek hai')) : sendBar(dirty, cur, 'send')); toOpen('.dy', look1, y0);
+    { ...(D1 ? D1.act : {}), dir: dirGo, redo: (i, b) => busy(b, () => redoIt(c, cur)), remake: () => { tpSet(c, B.v, cur, B.key); draw(0); toast(tr('Naya plan bana diya')); }, meta: () => metaSheet(c, cur), day: n => open(+n === k ? undefined : +n), nx: () => nextSheet(c, cur, has), more: () => trainMenu(c, cur, tpDirty(c, cur), ai), send: (i, b) => sendPlan(c, cur, b), fine: () => { const er = K.tpCheck(v); if (er.length) { d.err = er; showTrain(c, x); return scrollTo({ top: 0, behavior: 'smooth' }); } d.ok = B ? B.key : 1; tpKeep(c, cur); back(); } }, D1 && D1.input);
+  (x.bar = () => { const n = tpDirty(c, cur); bar(R.fl ? fineBar(n, tr('Workout theek hai')) : sendBar(n, cur, 'send')); })(); toOpen('.dy', look1, y0);
 }
 /* checking inside the flow: the button says it is fine and goes back to both plans */
 const fineBar = (dirty, t) => dirty ? `<div class="sb fb"><button class="btn wide gold" type="button" data-a="fine">${ic('ok', 3)}${t}</button></div>` : '';
@@ -175,7 +175,7 @@ function metaSheet(c, cur) {
 /* one day of the plan, inside its page: { html, act, input } */
 function dayBody(c, X, d, k, show) {
   const cur = X.cur, x = d.v.days[k], next = d.v.days.findIndex((y, n) => n > k && !y.rest), name = n => { const e = document.querySelector(`.dy[data-i="${k}"] .sp>b`); if (e) e.textContent = n; };
-  const save = (redraw = true) => { d.err = null; tpKeep(c, cur); if (!X.W && c.pt && c.pt.a && tpDirty(c, cur)) { X.W = null; S.workouts(c).then(W => { X.W = W; }).catch(() => { }); } if (redraw) show(); };   /* the first change of a running plan: his workouts are read for the checks */
+  const save = (redraw = true) => { d.err = null; tpKeep(c, cur); if (!X.W && c.pt && c.pt.a && tpDirty(c, cur)) { S.workouts(c).then(W => { X.W = W; }).catch(() => { }); } if (redraw) show(); else X.bar(); };   /* the first change of a running plan: his workouts are read for the checks */
   const html = `<label class="tg"><span class="sp"><b>Rest day</b></span><input type="checkbox" role="switch" id="dR"${x.rest ? ' checked' : ''}><i></i></label>
     ${x.rest ? `<label class="l" for="dN">${tr('Client ke liye note')} <small>${tr('zaroori nahi')}</small></label><input class="in" id="dN" maxlength="200" placeholder="${tr('Jaise: 20 min halki walk aur stretching')}" value="${esc(x.note)}">`
       : `<div class="two g"><label><span class="l">${tr('Naam')}</span><input class="in" id="dM" maxlength="40" placeholder="Chest + Triceps" value="${esc(x.name)}"></label><label><span class="l">${tr('Note')}</span><input class="in" id="dN" maxlength="200" placeholder="${tr('Zaroori nahi')}" value="${esc(x.note)}"></label></div>
@@ -258,9 +258,9 @@ function showDiet(c, X, L, look1) {
       ${cur ? tickRow(X) : ''}${formRow}
       <h2 class="sh">Meals<span>${v.meals.length}</span></h2><div class="box">${v.meals.map((m, i) => { const o = m.opts[0] || { items: [] }, bad = !m.name.trim() || m.opts.some(y => !y.items.length || loneSabzi(y)); return `<button class="row ml${bad ? ' bad' : ''}" type="button" data-a="meal" data-i="${i}" aria-expanded="${i === k}"><span class="sp"><b>${esc(m.name || 'Meal ' + (i + 1))}${m.time ? ` <em>${t12(m.time)}</em>` : ''}</b><small>${o.items.length ? esc(o.items.map(x => x.n.replace(/ \(.*\)/, '')).join(', ')) : tr('Khana jodo')}${m.opts.length > 1 ? ` · ${m.opts.length} options` : ''}</small></span><span class="side">${num(K.dpSum(o.items).kcal)}<small>kcal</small></span><i class="go">${ic('next', 2.4)}</i></button>${i === k ? `<div class="opn">${M1.html}</div>` : ''}`; }).join('')}</div>
       ${v.meals.length < 8 ? `<button class="btn alt wide" type="button" data-a="madd">${ic('plus', 2.4)}${tr('Meal jodo')}</button>` : ''}`,
-      { ...(M1 ? M1.act : {}), form, remake: remake(0), meta: () => dMeta(c, cur), tg: () => tgSheet(c, X, L), meal: i => open(+i === k ? null : +i), fine: () => { const er = K.dpCheck(v); if (er.length) { d.err = er; showDiet(c, X, L); return scrollTo({ top: 0, behavior: 'smooth' }); } d.ok = B ? B.key : 1; dpKeep(c, cur); back(); }, more: () => dietMenu(c, X, dirty, has, ai, remake(1, true)), send: (i, b) => sendDiet(c, cur, b),
+      { ...(M1 ? M1.act : {}), form, remake: remake(0), meta: () => dMeta(c, cur), tg: () => tgSheet(c, X, L), meal: i => open(+i === k ? null : +i), fine: () => { const er = K.dpCheck(v); if (er.length) { d.err = er; showDiet(c, X, L); return scrollTo({ top: 0, behavior: 'smooth' }); } d.ok = B ? B.key : 1; dpKeep(c, cur); back(); }, more: () => dietMenu(c, X, dpDirty(c, cur), has, ai, remake(1, true)), send: (i, b) => sendDiet(c, cur, b),
         madd: () => mealAdd(n => { const p = K.DMEALS.find(x => x[0] === n); const m = { name: n, time: p ? p[1] : '', note: '', opts: [{ note: '', items: [] }] }; v.meals.push(m); v.meals.sort((a, b) => (a.time || '99') < (b.time || '99') ? -1 : 1); OPT = {}; dpKeep(c, cur); open(v.meals.indexOf(m)); }) }, M1 && M1.input);
-    bar(R.fl ? fineBar(dirty, tr('Diet theek hai')) : sendBar(dirty, cur, 'send')); toOpen('.ml', look1, y0);
+    (X.bar = () => { const n = dpDirty(c, cur); bar(R.fl ? fineBar(n, tr('Diet theek hai')) : sendBar(n, cur, 'send')); })(); toOpen('.ml', look1, y0);
 }
 function dpFresh(c, X, L) { const v = K.dpBlank(), dir = T.dirOf(c), s = c.pt && c.pt.a && K.dpTargets(K.nowOf(c.pt.a, L), X.form && X.form.f, dir), n = +dir.meals || (X.form && X.form.f.meals) || 4; if (s) Object.assign(v.tg, { kcal: s.kcal, p: s.p, c: s.c, f: s.f }); v.meals = ({ 2: [0, 6], 3: [0, 2, 6], 4: [0, 2, 3, 6], 5: [0, 1, 2, 3, 6], 6: [0, 1, 2, 3, 6, 7] }[n] || [0, 2, 3, 6]).map(k => ({ name: K.DMEALS[k][0], time: K.DMEALS[k][1], note: '', opts: [{ note: '', items: [] }] })); return v; }
 async function skipDiet(c) { try { await S.saveNote(c, { skipDiet: !c.note.skipDiet }); toast(c.note.skipDiet ? tr('Theek hai, ab yaad nahi dilaunga') : tr('Theek hai')); draw(null); } catch (x) { toast(why(x), true); } }
@@ -321,7 +321,7 @@ const tRead = () => $('tH').value === '' ? '' : `${String((+$('tH').value % 12) 
 let OPT = {};
 function mealBody(c, X, d, i, show) {
   const cur = X.cur, m = d.v.meals[i], last = i === d.v.meals.length - 1, k = Math.min(OPT[c.id + i] || 0, m.opts.length - 1), o = m.opts[k], sum = K.dpSum(o.items);
-  const save = (re = true) => { d.err = null; dpKeep(c, cur); if (re) show(); }, setK = n => { OPT[c.id + i] = n; };
+  const save = (re = true) => { d.err = null; dpKeep(c, cur); if (re) show(); else X.bar(); }, setK = n => { OPT[c.id + i] = n; };
   const html = `<div class="two g"><label><span class="l">${tr('Naam')}</span><input class="in" id="lN" maxlength="40" value="${esc(m.name)}"></label><div><span class="l">Time</span>${tPick(m.time)}</div></div>
     <div class="seg full opt" role="tablist">${m.opts.map((x, n) => `<button type="button" role="tab" data-a="op" data-i="${n}" aria-selected="${n === k}">Option ${n + 1}</button>`).join('')}${m.opts.length < 3 ? `<button type="button" class="pl" data-a="oadd" aria-label="${tr('Naya option')}">${ic('plus', 2.4)}</button>` : ''}</div>
     ${o.items.length ? `<div class="box">${o.items.map((x, j) => `<div class="row fd"><span class="sp"><b>${esc(x.n)}</b><small data-mc="${j}">${num(K.itCalc(x).kcal)} kcal · ${mac(K.itCalc(x))}</small></span><label class="qt"><input type="number" inputmode="decimal" min="0" step="any" data-q="${j}" value="${esc(x.q)}" aria-label="${tr('{0} kitna', esc(x.n))}"><span>${esc(x.u)}</span></label><button class="rb" type="button" data-a="rm" data-i="${j}" aria-label="${tr('{0} hatao', esc(x.n))}">${ic('x', 2.2)}</button></div>`).join('')}</div><p class="sum" id="lS"><b>${num(sum.kcal)} kcal</b> · ${mac(sum)}</p>` : empty('food', tr('Khana jodo'), m.opts.length > 1 ? `${tr('Option {0} abhi khaali hai.', k + 1)}` : tr('Roti, dal, paneer… jo is meal me khana hai.'))}
