@@ -87,6 +87,8 @@ export async function putDrafts(c, { tp, cur, dp, X }) {
   const ask = () => sure(tr('Abhi wala draft badalna hai?'), tr('Jo draft aap bana rahe the wo hat jayega, app ka naya aa jayega.'), tr('Haan, badlo'));
   if (tp && (!tpEdited(c, cur) || await ask())) tpSet(c, tp.v, cur, tp.key); if (dp && (!dpEdited(c, X) || await ask())) dpSet(c, dp.v, X.cur ? X.cur.ver : 0, X.cur, dp.key);
 }
+/* the two drafts that are not sent yet, with the time they were last changed (null = nothing waits) */
+export const waiting = (c, cur, X) => { const of = (k, d) => ({ v: d.v, at: (ls.json(k) || {}).at || 0 }); return { tp: tpDirty(c, cur) ? of(tKey(c), tpDraft(c, cur)) : null, dp: dpDirty(c, X.cur) ? of(dKey(c), dpDraft(c, X)) : null }; };
 /* the week the client has now, made again by the app (new direction, or the old plan was not right). The client sees it only when it is sent */
 export async function redoWeek(c, { W, L, cur }) {
   const B = buildTrain(c, { W, L, cur, redo: true }); if (!B.f.n) { toast(tr('Client agle hafte free nahi hai'), true); return false; }

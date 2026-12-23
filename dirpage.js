@@ -5,10 +5,10 @@ import * as K from './coach.js?v=211';
 import * as S from './data.js?v=211';
 import * as T from './plan.js?v=211';
 import * as F from './diet.js?v=211';
-import { $, ic, R, go, sheet, toast, busy } from './ui.js?v=211';
+import { $, ic, R, go, swap, sheet, toast, busy } from './ui.js?v=211';
 import { tr } from './lang.js?v=211';
 import { page, bar, head, row, dl, thumb, exFind } from './admin.js?v=211';
-import { withData, noForm, putDrafts, redoWeek, dietForm, asmtForm } from './coachpages.js?v=211';
+import { withData, noForm, putDrafts, waiting, redoWeek, dietForm, asmtForm } from './coachpages.js?v=211';
 const { ls, why } = S, { esc, k1, PTL, DAY } = K, JP = o => JSON.parse(JSON.stringify(o)), ymdMs = s => new Date(s + 'T00:00:00').getTime();
 
 /* ---------- drafts ---------- */
@@ -39,7 +39,7 @@ const same = (a, b) => JSON.stringify({ ...T.DIR0, ...a, at: 0 }) === JSON.strin
 export function forgetDir(c) { ls.set(fKey(c), null); if (DF && DF.id === c.id) DF = null; }
 export function dirPage(c, here) {
   const P = c.pt; if (!(P && P.a)) return noForm(c, tr('Meri direction'));
-  withData(c, tr('Meri direction'), here, () => Promise.all([S.workouts(c), S.checkins(c), S.plan(c), S.diet(c), S.library()]), ([W, L, cur, X]) => show(c, { W, L, cur, X }));
+  withData(c, tr('Meri direction'), here, () => Promise.all([S.workouts(c), S.checkins(c), S.plan(c), S.diet(c), S.library()]), ([W, L, cur, X]) => (R.done && T.dirOf(c).at ? ready : show)(c, { W, L, cur, X }));
 }
 function show(c, ctx) {
   const a = c.pt.a, saved = T.dirOf(c), form = ctx.X.form && ctx.X.form.f, k = ls.json(fKey(c)); if (!DF || DF.id !== c.id) DF = { id: c.id, d: { ...T.DIR0, ...(k || saved) } }; const d = DF.d;
@@ -82,12 +82,20 @@ const fullForm = (c, X) => sheet(`<h2>${tr('Client ka form')}</h2><h2 class="sh"
 async function make(c, ctx, d) {
   const dir = { ...JP(d), race: d.race && typeof d.race === 'object' ? K.knownRace(d.race) || 'auto' : d.race, note: d.note.trim().slice(0, 500), at: K.now() }; try { await S.saveNote(c, { dir }); } catch (x) { toast(why(x), true); return; } forgetDir(c);
   if (R.id !== c.id || R.s !== 'dir') return;   /* he went to another page while it was saving (slow net): nothing may open over that one. The plan pages make the drafts themselves */
-  const due = planDue(ctx.cur, ctx.L), tp = due ? buildTrain(c, ctx) : null, X = ctx.X, dp = !c.note.skipDiet && (!X.cur || dirDiet(ctx, dir)) ? buildDiet(c, X, ctx.L) : null, put = tp && tp.f.n > 0 ? tp : null; await putDrafts(c, { tp: put, cur: ctx.cur, dp: dp && dp.v ? dp : null, X }); ready(c, put, dp && dp.v ? dp : null, ctx, tp);
+  const due = planDue(ctx.cur, ctx.L), tp = due ? buildTrain(c, ctx) : null, X = ctx.X, dp = !c.note.skipDiet && (!X.cur || dirDiet(ctx, dir)) ? buildDiet(c, X, ctx.L) : null, put = tp && tp.f.n > 0 ? tp : null; await putDrafts(c, { tp: put, cur: ctx.cur, dp: dp && dp.v ? dp : null, X }); swap({ p: 'client', id: c.id, s: 'dir', done: 1 }, 1); scrollTo(0, 0);
 }
 /* a new direction changes the diet that runs only when it has to do with food */
 const dirDiet = (ctx, dir) => dir.way !== 'auto' || dir.goal !== 'auto' || dir.fyes.length || dir.fno.length;
-function ready(c, tp, dp, ctx, tried) {
-  const to = s => ({ p: 'client', id: c.id, s }), redo = !tp && !tried && ctx.cur; page(`${head(tr('Plan taiyaar hai'))}<div class="gotit"><i>${ic('ok', 3)}</i><span><b>${tr('Ab sirf check karke bhejo')}</b></span></div><div class="box">${tp ? row('lift', esc(tp.v.name), tr('{0} din · check karo', tp.f.n), 'tp', { cls: 'gold' }) : row('lift', 'Training plan', tried ? tr('Client agle hafte free nahi hai') : tr('Client ke paas {0} tak ka plan hai. Ye direction uske baad lagegi.', K.dts(S.planLast(ctx.cur))), 'tp')}${dp ? row('food', esc(dp.v.name), tr('{0} meals · check karo', dp.v.meals.length), 'dp', { cls: 'gold' }) : row('food', 'Diet plan', c.note.skipDiet ? tr('Zaroorat nahi') : tr('Jo chal rahi hai wahi rahegi'), 'dp')}</div>${redo ? `<button class="btn wide gold" type="button" data-a="redo">${ic('ai')}${tr('Is hafte ka plan bhi abhi badlo')}</button>` : ''}<button class="lk" type="button" data-a="ed">${tr('Direction badlo')}</button>`, { redo: (i, b) => busy(b, async () => { if (await redoWeek(c, ctx)) go(to('train')); }), tp: () => go(to('train')), dp: () => go(to('diet')), ed: () => show(c, ctx) }); bar(''); scrollTo(0, 0);
+/* "the plan is ready": its own route (done), so back from the plan or the diet comes here again and not to the form. It is always made from what is true now:
+   a draft that waits, a plan that was sent since the direction, or the plan that simply goes on */
+function ready(c, ctx) {
+  const { cur, X, L } = ctx, dirAt = T.dirOf(c).at, me = { p: 'client', id: c.id }, to = s => ({ ...me, s }), D = waiting(c, cur, X), due = planDue(cur, L), sent = v => !!(v && v.sentAt >= dirAt), has = v => tr('Client ke paas hai, {0} se', K.dts(v.sentAt));
+  let tp = D.tp && (due || D.tp.at >= dirAt) ? D.tp.v : null, dp = D.dp && (!X.cur || D.dp.at >= dirAt) ? D.dp.v : null, none = false;
+  if (!tp && due && !sent(cur)) { const B = buildTrain(c, ctx); if (B.f.n > 0) tp = B.v; else none = true; }   /* no draft left: the plan page makes it again when it opens */
+  if (c.note.skipDiet) dp = null; else if (!dp && !X.cur) dp = buildDiet(c, X, L).v;
+  const redo = !tp && !none && cur && !sent(cur), left = tp || dp || !(sent(cur) || sent(X.cur));
+  page(`${head(tr('Plan taiyaar hai'))}${left ? `<div class="gotit"><i>${ic('ok', 3)}</i><span><b>${tr('Ab sirf check karke bhejo')}</b></span></div>` : ''}<div class="box">${tp ? row('lift', esc(tp.name), tr('{0} din · check karo', tp.days.filter(x => !x.rest).length), 'tp', { cls: 'gold' }) : sent(cur) ? row('lift', esc(cur.name), has(cur), 'tp') : row('lift', 'Training plan', none ? tr('Client agle hafte free nahi hai') : tr('Client ke paas {0} tak ka plan hai. Ye direction uske baad lagegi.', K.dts(S.planLast(cur))), 'tp')}${dp ? row('food', esc(dp.name), tr('{0} meals · check karo', dp.meals.length), 'dp', { cls: 'gold' }) : sent(X.cur) ? row('food', esc(X.cur.name), has(X.cur), 'dp') : row('food', 'Diet plan', c.note.skipDiet ? tr('Zaroorat nahi') : tr('Jo chal rahi hai wahi rahegi'), 'dp')}</div>${redo ? `<button class="btn wide gold" type="button" data-a="redo">${ic('ai')}${tr('Is hafte ka plan bhi abhi badlo')}</button>` : ''}<button class="lk" type="button" data-a="ed">${tr('Direction badlo')}</button>`,
+    { redo: (i, b) => busy(b, async () => { if (await redoWeek(c, ctx)) go(to('train')); }), tp: () => go(to('train')), dp: () => go(to('diet')), ed: () => { swap(to('dir')); scrollTo(0, 0); } }); bar('');
 }
 function exPick(cb) {
   const list = q => exFind(q, 'All').slice(0, 60).map(r => `<button type="button" class="row ex" data-p="${esc(r.id)}">${thumb(r)}<span class="sp"><b>${esc(r.name)}</b><small>${esc(K.partsOf(r).join(', '))} · ${esc(r.equip)}</small></span></button>`).join('') || `<p class="note">${tr('Kuch nahi mila.')}</p>`, s = sheet(`<h2>${tr('Exercise chuno')}</h2><label class="find">${ic('search')}<input id="eQ" type="search" placeholder="${tr('Naam se dhoondo')}" autocomplete="off"></label><div class="plist" id="eL">${list('')}</div>`, { cls: 'tall' });
