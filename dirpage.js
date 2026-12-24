@@ -1,14 +1,14 @@
 /* Arc Admin: one way from the client's form to the sent plan, and the plans the app makes by itself.
    dirPage: 1 the client's form, read by the app, 2 the direction for training, 3 for the diet (everything starts on Auto), 4 both plans on one page: check, then send. The step is remembered per client.
    buildTrain / buildDiet: drafts from the forms, the direction and the check-ins. madeBox: why the plan is like this and what to look at. */
-import * as K from './coach.js?v=215';
-import * as S from './data.js?v=215';
-import * as T from './plan.js?v=215';
-import * as F from './diet.js?v=215';
-import { $, ic, R, go, swap, mark, back, leave, rewind, sheet, toast, busy } from './ui.js?v=215';
-import { tr } from './lang.js?v=215';
-import { page, bar, head, row, dl, thumb, exFind } from './admin.js?v=215';
-import { withData, noForm, putDrafts, waiting, sendAll, autoTrain, autoDiet, dietNews, ways, dietForm, asmtForm } from './coachpages.js?v=215';
+import * as K from './coach.js?v=216';
+import * as S from './data.js?v=216';
+import * as T from './plan.js?v=216';
+import * as F from './diet.js?v=216';
+import { $, ic, R, go, swap, mark, back, leave, rewind, sheet, toast, busy } from './ui.js?v=216';
+import { tr } from './lang.js?v=216';
+import { page, bar, head, row, dl, thumb, exFind } from './admin.js?v=216';
+import { withData, noForm, putDrafts, waiting, sendAll, autoTrain, autoDiet, dietNews, ways, dietForm, asmtForm } from './coachpages.js?v=216';
 const { ls, why } = S, { esc, k1, PTL, DAY } = K, JP = o => JSON.parse(JSON.stringify(o)), ymdMs = s => new Date(s + 'T00:00:00').getTime();
 
 /* ---------- drafts ---------- */

@@ -2,9 +2,9 @@
    The app has already worked out everything that is a number (planner: plan.js, diet.js): the message hands over all of it, so the AI only does what it is good at: read the client's own words, choose, explain and write.
    The answer has two parts: the whole plan to read in the chat, then the same plan as JSON for the app (K.tpParse, K.dpParse). Order of the text: client, my direction, the numbers, safety, how to build, lists, reply, last check.
    The words here are for the AI, so they are English and never translated; only what the planner says about this client (whyPlan, askPlan ...) comes in the app's language. */
-import * as K from './coach.js?v=215';
-import * as T from './plan.js?v=215';
-import * as F from './diet.js?v=215';
+import * as K from './coach.js?v=216';
+import * as T from './plan.js?v=216';
+import * as F from './diet.js?v=216';
 const { k1, PTL, TDOW, DAY } = K, has = T.has;
 /* what a client typed: one line, no quotes or brackets of its own, so it can neither end the quote nor look like the JSON */
 const q = (t, n = 400) => `"${String(t || '').replace(/\s+/g, ' ').replace(/["“”`]/g, "'").replace(/[{}]/g, '').trim().slice(0, n)}"`;
