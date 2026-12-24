@@ -115,7 +115,7 @@ function show(c, ctx) {
 /* the client's two forms over the page: what the coach has filled stays as it is */
 const fullForm = (c, X) => sheet(`<h2>${tr('Client ka form')}</h2><h2 class="sh">Assessment</h2>${asmtForm(c)}<h2 class="sh">Diet form</h2>${X.form ? dietForm(X.form) : `<p class="note">${tr('Abhi nahi bhara.')}</p>`}`, { cls: 'tall' });
 async function make(c, ctx, d) {
-  const dir = { ...JP(d), race: d.race && typeof d.race === 'object' ? K.knownRace(d.race) || 'auto' : d.race, kcal: K.ownKcal(d) || 'auto', note: d.note.trim().slice(0, 500), at: K.now() }, was = T.dirOf(c); try { await S.saveNote(c, { dir }); } catch (x) { toast(why(x), true); return; } forgetDir(c);
+  const dir = { ...JP(d), race: d.race && typeof d.race === 'object' ? K.knownRace(d.race) || 'auto' : d.race, kcal: K.ownKcal(d) || 'auto', note: d.note.trim().slice(0, 500), at: K.now() }, was = T.dirOf(c); const hold = [...$('view').children]; hold.forEach(e => { e.inert = true; });   /* a slow save: what he taps now would be lost */ try { await S.saveNote(c, { dir }); } catch (x) { toast(why(x), true); return; } finally { hold.forEach(e => { e.inert = false; }); } forgetDir(c);
   if (R.id !== c.id || R.s !== 'dir') return;   /* he went to another page while it was saving (slow net): nothing may open over that one. The plan pages make the drafts themselves */
   const due = planDue(ctx.cur, ctx.L), tp = due ? buildTrain(c, ctx) : null, X = ctx.X, dp = !c.note.skipDiet && (!X.cur || dirDiet(c.pt.a, dir, was)) ? buildDiet(c, X, ctx.L) : null, put = tp && tp.f.n > 0 ? tp : null; await putDrafts(c, { tp: put, cur: ctx.cur, dp: dp && dp.v ? dp : null, X }); rewind(R.b || 0, { p: 'client', id: c.id, s: 'dir', done: 1 }, 1);
 }
