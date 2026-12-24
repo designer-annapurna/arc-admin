@@ -2,7 +2,7 @@
 // Pages: network first, the saved copy after 3.5 s without an answer. Files, pictures and the Firebase SDK: the saved copy at once, refreshed behind it.
 // Data (googleapis.com) is never cached here.
 // Files of other sites (Firebase SDK, fonts, exercise pictures) stay in their own store, so a new version also opens without internet.
-const V = '214', CACHE = 'arcadmin-v' + V, LIB = 'arcadm-lib';
+const V = '215', CACHE = 'arcadmin-v' + V, LIB = 'arcadm-lib';
 const SHELL = ['/', ...['admin.css', 'admin.js', 'coachpages.js', 'ui.js', 'data.js', 'coach.js', 'plan.js', 'diet.js', 'race.js', 'dirpage.js', 'lang.js', 'en.js'].map(f => `/${f}?v=${V}`), '/admin.webmanifest', '/admin-light.webmanifest', '/admin-icon-192.png', '/img/desk-dark.webp', '/img/desk-light.webp', '/img/door-dark.webp', '/img/door-light.webp'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('arcadmin-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
